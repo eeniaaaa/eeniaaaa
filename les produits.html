@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Le Petit Chien Français - Apprentissage Interactif</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink-light: #FFF0F5;
+            --pink-medium: #FFB6C1;
+            --pink-dark: #FF69B4;
+            --pink-deep: #C71585;
+            --white: #FFFFFF;
+            --shadow: rgba(199, 21, 133, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--pink-light) 0%, var(--pink-medium) 100%);
+            min-height: 100vh;
+            color: var(--pink-deep);
+            overflow-x: hidden;
+        }
+
+        /* Animations */
+        @keyframes wag {
+            0%, 100% { transform: rotate(-10deg); }
+            50% { transform: rotate(20deg); }
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Écran de démarrage */
+        .start-card {
+            background: var(--white);
+            border-radius: 30px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 10px 30px var(--shadow);
+            margin-top: 50px;
+            border: 4px solid var(--pink-medium);
+        }
+
+        .title {
+            font-size: 2.5em;
+            color: var(--pink-deep);
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 0px var(--pink-medium);
+        }
+
+        .input-name {
+            width: 80%;
+            padding: 15px;
+            font-size: 1.2em;
+            border: 3px solid var(--pink-medium);
+            border-radius: 20px;
+            margin: 20px 0;
+            text-align: center;
+            color: var(--pink-deep);
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .input-name:focus {
+            border-color: var(--pink-deep);
+            box-shadow: 0 0 15px var(--pink-medium);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, var(--pink-dark), var(--pink-deep));
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(199, 21, 133, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 700;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(199, 21, 133, 0.6);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-hint {
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            font-size: 1em;
+            padding: 10px 20px;
+        }
+
+        /* Écran de jeu */
+        .game-header {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px var(--shadow);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .stat-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 1.1em;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 20px;
+            background: var(--pink-light);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+            border: 2px solid var(--pink-medium);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--pink-dark), var(--pink-deep));
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 8px;
+        }
+
+        .exercise-card {
+            background: var(--white);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 10px 30px var(--shadow);
+            border: 3px solid var(--pink-medium);
+            min-height: 300px;
+            position: relative;
+        }
+
+        .exercise-title {
+            font-size: 1.5em;
+            color: var(--pink-deep);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .question-text {
+            font-size: 1.3em;
+            text-align: center;
+            margin-bottom: 25px;
+            color: #555;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .option-btn {
+            background: var(--pink-light);
+            border: 3px solid var(--pink-medium);
+            border-radius: 15px;
+            padding: 15px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--pink-deep);
+            font-weight: 600;
+        }
+
+        .option-btn:hover {
+            background: var(--pink-medium);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .option-btn.correct {
+            background: #90EE90;
+            border-color: #32CD32;
+            color: #006400;
+        }
+
+        .option-btn.wrong {
+            background: #FFB6C1;
+            border-color: #DC143C;
+            color: #8B0000;
+            animation: shake 0.5s;
+        }
+
+        /* Personnage chien */
+        .dog-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 150px;
+            height: 150px;
+            z-index: 100;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .speech-bubble {
+            position: absolute;
+            bottom: 140px;
+            right: 0;
+            background: white;
+            padding: 15px;
+            border-radius: 20px;
+            border: 3px solid var(--pink-dark);
+            font-size: 0.9em;
+            font-weight: 700;
+            color: var(--pink-deep);
+            width: 180px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            right: 40px;
+            border-width: 10px 10px 0;
+            border-style: solid;
+            border-color: var(--pink-dark) transparent;
+        }
+
+        .speech-bubble.show {
+            opacity: 1;
+        }
+
+        .dog-svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.2));
+        }
+
+        .dog-tail {
+            transform-origin: 20px 80px;
+            animation: wag 0.5s infinite;
+        }
+
+        .dog-happy .dog-tail {
+            animation: wag 0.2s infinite;
+        }
+
+        .dog-sad {
+            filter: grayscale(0.5) drop-shadow(0 5px 10px rgba(0,0,0,0.2));
+        }
+
+        .dog-sad .dog-tail {
+            animation: none;
+            transform: rotate(-30deg);
+        }
+
+        /* Roue de la fortune */
+        .wheel-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .wheel-container {
+            background: white;
+            padding: 30px;
+            border-radius: 30px;
+            text-align: center;
+            border: 5px solid var(--pink-dark);
+        }
+
+        .wheel {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: conic-gradient(
+                var(--pink-medium) 0deg 90deg,
+                var(--pink-dark) 90deg 180deg,
+                #FFD700 180deg 270deg,
+                #FF69B4 270deg 360deg
+            );
+            position: relative;
+            margin: 20px auto;
+            transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+            border: 5px solid white;
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+        }
+
+        .wheel::after {
+            content: '★';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3em;
+            color: white;
+            background: var(--pink-deep);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid white;
+        }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2em;
+            color: var(--pink-deep);
+            z-index: 10;
+        }
+
+        /* Boss */
+        .boss-container {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .boss-avatar {
+            font-size: 5em;
+            animation: bounce 1s infinite;
+            margin-bottom: 20px;
+        }
+
+        .boss-hp-bar {
+            width: 80%;
+            height: 30px;
+            background: #ddd;
+            border-radius: 15px;
+            margin: 0 auto 20px;
+            overflow: hidden;
+            border: 3px solid var(--pink-deep);
+        }
+
+        .boss-hp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff4444, #cc0000);
+            width: 100%;
+            transition: width 0.5s;
+        }
+
+        /* Succès */
+        .achievement-toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            z-index: 2000;
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .achievement-toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Écran final */
+        .certificate {
+            background: linear-gradient(135deg, #FFF8DC 0%, #FFF0F5 100%);
+            border: 8px double var(--pink-deep);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            margin: 20px 0;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .certificate::before {
+            content: '🏆';
+            font-size: 4em;
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 4px solid var(--pink-dark);
+        }
+
+        .cert-title {
+            font-size: 2em;
+            color: var(--pink-deep);
+            margin-top: 30px;
+            margin-bottom: 20px;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+        }
+
+        .errors-list {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: left;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .error-item {
+            padding: 10px;
+            border-bottom: 1px solid var(--pink-medium);
+            color: #d32f2f;
+        }
+
+        .error-item strong {
+            color: var(--pink-deep);
+        }
+
+        .hidden-form {
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .title { font-size: 1.8em; }
+            .dog-container { width: 100px; height: 100px; bottom: 10px; right: 10px; }
+            .speech-bubble { width: 140px; font-size: 0.8em; bottom: 110px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Succès -->
+    <div id="achievementToast" class="achievement-toast">
+        <span>🏆</span>
+        <span id="achievementText">Succès déverrouillé !</span>
+    </div>
+
+    <!-- Roue de la fortune -->
+    <div id="wheelModal" class="wheel-modal">
+        <div class="wheel-container">
+            <h2 style="color: var(--pink-deep); margin-bottom: 10px;">Roue de la Fortune ! 🎡</h2>
+            <div style="position: relative; display: inline-block;">
+                <div class="wheel-pointer">▼</div>
+                <div class="wheel" id="wheel"></div>
+            </div>
+            <button class="btn" onclick="spinWheel()" id="spinBtn">Tourner !</button>
+            <p id="wheelResult" style="margin-top: 15px; font-weight: 700; color: var(--pink-deep);"></p>
+        </div>
+    </div>
+
+    <!-- Personnage -->
+    <div class="dog-container" id="dogContainer">
+        <div class="speech-bubble" id="speechBubble">Bonjour ! Je suis Croissant ! 🐾</div>
+        <svg class="dog-svg" viewBox="0 0 200 200" id="dogSvg">
+            <ellipse cx="100" cy="130" rx="60" ry="50" fill="#F4A460"/>
+            <circle cx="100" cy="70" r="45" fill="#F4A460"/>
+            <ellipse cx="60" cy="60" rx="15" ry="25" fill="#D2691E" transform="rotate(-20 60 60)"/>
+            <ellipse cx="140" cy="60" rx="15" ry="25" fill="#D2691E" transform="rotate(20 140 60)"/>
+            <circle cx="85" cy="65" r="6" fill="#333"/>
+            <circle cx="115" cy="65" r="6" fill="#333"/>
+            <circle cx="87" cy="63" r="2" fill="white"/>
+            <circle cx="117" cy="63" r="2" fill="white"/>
+            <ellipse cx="100" cy="80" rx="8" ry="6" fill="#333"/>
+            <path d="M 90 90 Q 100 100 110 90" stroke="#333" stroke-width="3" fill="none"/>
+            <path class="dog-tail" d="M 150 120 Q 180 100 170 70" stroke="#D2691E" stroke-width="12" fill="none" stroke-linecap="round"/>
+            <ellipse cx="70" cy="170" rx="15" ry="10" fill="#D2691E"/>
+            <ellipse cx="130" cy="170" rx="15" ry="10" fill="#D2691E"/>
+        </svg>
+    </div>
+
+    <div class="container">
+        <!-- Écran 1 : Démarrage -->
+        <div id="startScreen" class="screen active">
+            <div class="start-card">
+                <h1 class="title">🐾 Le Petit Chien Français 🐾</h1>
+                <p style="font-size: 1.2em; color: #666; margin-bottom: 20px;">
+                    Apprends le français avec Croissant !<br>
+                    Les articles partitifs, la nourriture et les chiffres de 1 à 10.
+                </p>
+                <input type="text" id="playerName" class="input-name" placeholder="Entre ton prénom..." maxlength="20">
+                <br>
+                <button class="btn" onclick="startGame()">Commencer l'aventure ! 🚀</button>
+            </div>
+        </div>
+
+        <!-- Écran 2 : Jeu -->
+        <div id="gameScreen" class="screen">
+            <div class="game-header">
+                <div class="stat-box">
+                    <span>👤</span>
+                    <span id="displayName">Joueur</span>
+                </div>
+                <div class="stat-box">
+                    <span>🪙</span>
+                    <span id="coinDisplay">0</span>
+                </div>
+                <div class="stat-box">
+                    <span>⭐</span>
+                    <span id="xpDisplay">0 XP</span>
+                </div>
+                <button class="btn btn-hint" onclick="buyHint()" id="hintBtn">
+                    💡 Indice (50 🪙)
+                </button>
+                <div class="progress-container">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+            </div>
+
+            <div class="exercise-card" id="exerciseCard">
+                <h2 class="exercise-title" id="exTitle">Exercice</h2>
+                <div id="exContent"></div>
+            </div>
+        </div>
+
+        <!-- Écran 3 : Fin -->
+        <div id="endScreen" class="screen">
+            <div class="certificate">
+                <h2 class="cert-title">Certificat de Connaisseur de Français !</h2>
+                <p style="font-size: 1.2em; margin-bottom: 10px;">Décerné à</p>
+                <h1 style="color: var(--pink-deep); font-size: 2.5em; margin: 20px 0;" id="certName">Nom</h1>
+                <p style="font-size: 1.1em;">Pour la maîtrise réussie du thème :<br>
+                <strong>"Les articles partitifs, les nombres et l'alimentation"</strong></p>
+                
+                <div style="margin: 30px 0; display: flex; justify-content: center; gap: 30px; flex-wrap: wrap;">
+                    <div style="text-align: center;">
+                        <div style="font-size: 2em;">⭐</div>
+                        <div id="finalXP">0 XP</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 2em;">🪙</div>
+                        <div id="finalCoins">0</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 2em;">🎯</div>
+                        <div id="finalAccuracy">0%</div>
+                    </div>
+                </div>
+
+                <div class="errors-list" id="errorsList" style="display: none;">
+                    <h3 style="color: var(--pink-deep); margin-bottom: 15px;">📝 Travail sur les erreurs :</h3>
+                    <div id="errorsContent"></div>
+                </div>
+
+                <button class="btn" onclick="submitResults()" style="margin-top: 30px;">
+                    📧 Envoyer les résultats au professeur
+                </button>
+                <p id="submitStatus" style="margin-top: 10px; font-weight: 700;"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Formulaire caché pour l'envoi par e-mail -->
+    <form id="emailForm" class="hidden-form" action="https://formsubmit.co/eeniaaaa@gmail.com" method="POST">
+        <input type="hidden" name="_subject" value="Résultats d'apprentissage du français">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="hidden" name="Nom_de_l_eleve" id="formName">
+        <input type="hidden" name="XP" id="formXP">
+        <input type="hidden" name="Pieces" id="formCoins">
+        <input type="hidden" name="Precision" id="formAccuracy">
+        <input type="hidden" name="Erreurs" id="formErrors">
+    </form>
+
+    <script>
+        // Données du jeu
+        const exercises = [
+            {
+                id: 1,
+                type: 'matching',
+                title: 'Exercice 1 : Relie le mot et l\'image 🖼️',
+                questions: [
+                    { q: '🍞', options: ['le pain', 'la pomme', 'le lait'], correct: 'le pain' },
+                    { q: '🧈', options: ['le beurre', 'le fromage', 'la viande'], correct: 'le beurre' },
+                    { q: '🍎', options: ['l\'eau', 'la pomme', 'le sucre'], correct: 'la pomme' },
+                    { q: '🥛', options: ['le lait', 'le jus', 'le café'], correct: 'le lait' },
+                    { q: '🧀', options: ['le pain', 'le fromage', 'les œufs'], correct: 'le fromage' }
+                ]
+            },
+            {
+                id: 2,
+                type: 'scramble',
+                title: 'Exercice 2 : Compose le mot avec les lettres 🔤',
+                questions: [
+                    { q: 'o i g n o n', correct: 'oignon', options: ['oignon', 'ognion', 'oignonn'] },
+                    { q: 's u c r e', correct: 'sucre', options: ['sucre', 'sucer', 'cesur'] },
+                    { q: 'v i a n d e', correct: 'viande', options: ['viande', 'viande', 'vandei'] },
+                    { q: 'f r o m a g e', correct: 'fromage', options: ['fromage', 'formage', 'fromage'] },
+                    { q: 's a u c e', correct: 'sauce', options: ['sauce', 'saucé', 'sceau'] }
+                ]
+            },
+            {
+                id: 3,
+                type: 'choice',
+                title: 'Exercice 3 : Les chiffres de 1 à 10 🔢',
+                questions: [
+                    { q: '3', options: ['trois', 'deux', 'quatre'], correct: 'trois' },
+                    { q: '7', options: ['six', 'sept', 'huit'], correct: 'sept' },
+                    { q: '10', options: ['neuf', 'dix', 'huit'], correct: 'dix' },
+                    { q: '5', options: ['quatre', 'cinq', 'six'], correct: 'cinq' },
+                    { q: '1', options: ['un', 'deux', 'trois'], correct: 'un' }
+                ]
+            },
+            {
+                id: 4,
+                type: 'sorting',
+                title: 'Exercice 4 : Tri par articles 🗂️',
+                instruction: 'Choisis la catégorie pour le mot :',
+                questions: [
+                    { q: 'pain', correct: 'du', options: ['du', 'de la', 'de l\'', 'des'] },
+                    { q: 'eau', correct: 'de l\'', options: ['du', 'de la', 'de l\'', 'des'] },
+                    { q: 'pommes', correct: 'des', options: ['du', 'de la', 'de l\'', 'des'] },
+                    { q: 'viande', correct: 'de la', options: ['du', 'de la', 'de l\'', 'des'] },
+                    { q: 'beurre', correct: 'du', options: ['du', 'de la', 'de l\'', 'des'] }
+                ]
+            },
+            {
+                id: 5,
+                type: 'fill',
+                title: 'Exercice 5 : Complète avec l\'article partitif 📝',
+                questions: [
+                    { q: 'Je mange (du / de la) pain.', correct: 'du', options: ['du', 'de la', 'de l\'', 'des'] },
+                    { q: 'Elle boit (du / de l\') eau.', correct: 'de l\'', options: ['du', 'de la', 'de l\'', 'des'] },
+                    { q: 'Nous achetons (des / du) légumes.', correct: 'des', options: ['du', 'de la', 'de l\'', 'des'] },
+                    { q: 'Il veut (de la / du) confiture.', correct: 'de la', options: ['du', 'de la', 'de l\'', 'des'] },
+                    { q: 'Je mange (des / du) œufs.', correct: 'des', options: ['du', 'de la', 'de l\'', 'des'] }
+                ]
+            },
+            {
+                id: 6,
+                type: 'order',
+                title: 'Exercice 6 : Compose la phrase 🧩',
+                instruction: 'Clique sur les mots dans le bon ordre :',
+                questions: [
+                    { q: 'veux / Je / du / fromage', correct: 'Je veux du fromage', words: ['Je', 'veux', 'du', 'fromage'] },
+                    { q: 'mange / Il / une / pomme', correct: 'Il mange une pomme', words: ['Il', 'mange', 'une', 'pomme'] },
+                    { q: 'lait / le / est / froid', correct: 'le lait est froid', words: ['le', 'lait', 'est', 'froid'] },
+                    { q: 'achète / Elle / du / pain', correct: 'Elle achète du pain', words: ['Elle', 'achète', 'du', 'pain'] },
+                    { q: 'trois / J\'ai / pommes', correct: 'J\'ai trois pommes', words: ['J\'ai', 'trois', 'pommes'] }
+                ]
+            },
+            {
+                id: 7,
+                type: 'choice',
+                title: 'Exercice 7 : Nourriture et quantité 🥖',
+                questions: [
+                    { q: '2 + 3 = ? (bananes)', options: ['quatre', 'cinq', 'six'], correct: 'cinq' },
+                    { q: '10 - 2 = ? (fromages)', options: ['huit', 'sept', 'neuf'], correct: 'huit' },
+                    { q: 'Je veux ___ (1) croissant.', options: ['un', 'une', 'des'], correct: 'un' },
+                    { q: 'Il y a ___ (4) saisons.', options: ['trois', 'quatre', 'cinq'], correct: 'quatre' },
+                    { q: 'Nous sommes ___ (10) amis.', options: ['huit', 'neuf', 'dix'], correct: 'dix' }
+                ]
+            },
+            {
+                id: 8,
+                type: 'error',
+                title: 'Exercice 8 : Trouve l\'erreur 🔍',
+                instruction: 'Choisis la phrase correcte :',
+                questions: [
+                    { q: 'Choisis la phrase correcte :', options: ['Je mange de la pain', 'Je mange du pain'], correct: 'Je mange du pain' },
+                    { q: 'Choisis la phrase correcte :', options: ['Elle boit de l\'eau', 'Elle boit du eau'], correct: 'Elle boit de l\'eau' },
+                    { q: 'Choisis la phrase correcte :', options: ['Il veut des fromage', 'Il veut du fromage'], correct: 'Il veut du fromage' },
+                    { q: 'Choisis la phrase correcte :', options: ['J\'ai un pommes', 'J\'ai des pommes'], correct: 'J\'ai des pommes' },
+                    { q: 'Choisis la phrase correcte :', options: ['Nous achetons de la viande', 'Nous achetons du viande'], correct: 'Nous achetons de la viande' }
+                ]
+            },
+            {
+                id: 9,
+                type: 'boss',
+                title: '⚔️ COMBAT FINAL CONTRE LE BOSS : Le Chef Cuisinier ! 👨‍🍳',
+                instruction: 'Réponds correctement pour infliger des dégâts !',
+                questions: [
+                    { q: 'Vite ! L\'article pour "sucre" ?', options: ['du', 'de la', 'des'], correct: 'du' },
+                    { q: 'Comment dit-on "six" en français ?', options: ['six', 'sept', 'dix'], correct: 'six' },
+                    { q: 'Je mange ___ oignon.', options: ['de l\'', 'du', 'des'], correct: 'de l\'' },
+                    { q: '3 + 4 = ?', options: ['sept', 'huit', 'cinq'], correct: 'sept' },
+                    { q: 'Le pluriel de "le fromage" ?', options: ['les fromages', 'des fromages', 'le fromages'], correct: 'des fromages' }
+                ]
+            },
+            {
+                id: 10,
+                type: 'matching',
+                title: 'Exercice 10 : Mélange final 🎓',
+                questions: [
+                    { q: '🥚', options: ['les œufs', 'le lait', 'le pain'], correct: 'les œufs' },
+                    { q: '9', options: ['neuf', 'dix', 'huit'], correct: 'neuf' },
+                    { q: 'Je bois ___ lait.', options: ['du', 'de la', 'de l\''], correct: 'du' },
+                    { q: '🍗', options: ['la viande', 'le poisson', 'la salade'], correct: 'la viande' },
+                    { q: '2', options: ['deux', 'trois', 'un'], correct: 'deux' }
+                ]
+            }
+        ];
+
+        // État du jeu
+        let state = {
+            playerName: '',
+            currentEx: 0,
+            currentQ: 0,
+            coins: 0,
+            xp: 0,
+            errors: [],
+            bossHP: 100,
+            achievements: new Set(),
+            hintUsed: false
+        };
+
+        const praises = ['Magnifique ! 🌟', 'Très bien ! 🎉', 'Excellent ! 🥐', 'Parfait ! 🏆', 'Bravo ! 🐾'];
+        const scolds = ['Oh non ! 😢', 'Essaie encore ! 💪', 'Presque ! 🤔', 'Courage ! 🌸', 'Ne t\'inquiète pas ! 🐶'];
+
+        function showAchievement(text) {
+            if (state.achievements.has(text)) return;
+            state.achievements.add(text);
+            const toast = document.getElementById('achievementToast');
+            document.getElementById('achievementText').textContent = text;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function updateDog(mood) {
+            const dog = document.getElementById('dogSvg');
+            const bubble = document.getElementById('speechBubble');
+            
+            dog.classList.remove('dog-happy', 'dog-sad');
+            
+            if (mood === 'happy') {
+                dog.classList.add('dog-happy');
+                bubble.textContent = praises[Math.floor(Math.random() * praises.length)];
+            } else if (mood === 'sad') {
+                dog.classList.add('dog-sad');
+                bubble.textContent = scolds[Math.floor(Math.random() * scolds.length)];
+            } else {
+                bubble.textContent = 'Tu peux le faire ! 🐾';
+            }
+            
+            bubble.classList.add('show');
+            setTimeout(() => bubble.classList.remove('show'), 2000);
+        }
+
+        function startGame() {
+            const name = document.getElementById('playerName').value.trim();
+            if (!name) {
+                alert('S\'il te plaît, entre ton prénom ! 🐶');
+                return;
+            }
+            state.playerName = name;
+            document.getElementById('displayName').textContent = name;
+            document.getElementById('startScreen').classList.remove('active');
+            document.getElementById('gameScreen').classList.add('active');
+            updateDog('neutral');
+            renderExercise();
+        }
+
+        function updateStats() {
+            document.getElementById('coinDisplay').textContent = state.coins;
+            document.getElementById('xpDisplay').textContent = state.xp + ' XP';
+            const progress = ((state.currentEx * 10 + state.currentQ) / (exercises.length * 10)) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            
+            if (state.coins >= 100) showAchievement('Riche : 100 pièces ! 💰');
+            if (state.xp >= 200) showAchievement('Intelligent : 200 XP ! 🧠');
+        }
+
+        function buyHint() {
+            if (state.coins >= 50) {
+                state.coins -= 50;
+                state.hintUsed = true;
+                updateStats();
+                showHintLogic();
+                showAchievement('Indice utilisé ! 💡');
+            } else {
+                alert('Pas assez de pièces ! Il faut 50 🪙');
+            }
+        }
+
+        function showHintLogic() {
+            const ex = exercises[state.currentEx];
+            const q = ex.questions[state.currentQ];
+            if (ex.type === 'choice' || ex.type === 'fill' || ex.type === 'sorting' || ex.type === 'error') {
+                alert('💡 Indice : La bonne réponse commence par "' + q.correct.substring(0, 2) + '..."');
+            } else if (ex.type === 'scramble') {
+                alert('💡 Indice : Le mot commence par "' + q.correct[0] + '"');
+            }
+        }
+
+        function renderExercise() {
+            const ex = exercises[state.currentEx];
+            const q = ex.questions[state.currentQ];
+            
+            document.getElementById('exTitle').textContent = ex.title;
+            const content = document.getElementById('exContent');
+            content.innerHTML = '';
+
+            if (state.currentQ === 0 && (state.currentEx === 3 || state.currentEx === 6)) {
+                setTimeout(() => {
+                    document.getElementById('wheelModal').style.display = 'flex';
+                }, 500);
+            }
+
+            if (ex.type === 'boss' && state.currentQ === 0) {
+                state.bossHP = 100;
+                updateBossHP();
+            }
+
+            if (ex.type === 'matching' || ex.type === 'choice' || ex.type === 'fill' || ex.type === 'error' || ex.type === 'sorting' || ex.type === 'boss') {
+                const qText = document.createElement('div');
+                qText.className = 'question-text';
+                qText.textContent = ex.instruction ? ex.instruction + '\n\n' + q.q : q.q;
+                content.appendChild(qText);
+
+                const grid = document.createElement('div');
+                grid.className = 'options-grid';
+                
+                q.options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.textContent = opt;
+                    btn.onclick = () => checkAnswer(opt, q.correct, btn);
+                    grid.appendChild(btn);
+                });
+                content.appendChild(grid);
+            } else if (ex.type === 'scramble') {
+                const qText = document.createElement('div');
+                qText.className = 'question-text';
+                qText.textContent = 'Compose le mot : ' + q.q;
+                content.appendChild(qText);
+                
+                const grid = document.createElement('div');
+                grid.className = 'options-grid';
+                q.options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.textContent = opt;
+                    btn.onclick = () => checkAnswer(opt, q.correct, btn);
+                    grid.appendChild(btn);
+                });
+                content.appendChild(grid);
+            } else if (ex.type === 'order') {
+                const qText = document.createElement('div');
+                qText.className = 'question-text';
+                qText.textContent = 'Compose la phrase avec les mots :';
+                content.appendChild(qText);
+                
+                const wordsContainer = document.createElement('div');
+                wordsContainer.style.textAlign = 'center';
+                wordsContainer.style.marginBottom = '20px';
+                
+                let currentOrder = [];
+                const shuffled = [...q.words].sort(() => Math.random() - 0.5);
+                
+                shuffled.forEach(word => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.style.margin = '5px';
+                    btn.textContent = word;
+                    btn.onclick = () => {
+                        currentOrder.push(word);
+                        btn.disabled = true;
+                        btn.style.opacity = '0.5';
+                        
+                        if (currentOrder.length === q.words.length) {
+                            const answer = currentOrder.join(' ');
+                            checkAnswer(answer, q.correct, null);
+                        }
+                    };
+                    wordsContainer.appendChild(btn);
+                });
+                content.appendChild(wordsContainer);
+                
+                const resetBtn = document.createElement('button');
+                resetBtn.className = 'btn';
+                resetBtn.textContent = 'Réinitialiser';
+                resetBtn.style.fontSize = '0.9em';
+                resetBtn.onclick = () => renderExercise();
+                content.appendChild(resetBtn);
+            }
+
+            updateStats();
+        }
+
+        function checkAnswer(selected, correct, btnElement) {
+            const ex = exercises[state.currentEx];
+            const q = ex.questions[state.currentQ];
+            const isCorrect = selected === correct;
+
+            if (isCorrect) {
+                if (btnElement) btnElement.classList.add('correct');
+                updateDog('happy');
+                state.coins += 10;
+                state.xp += 20;
+                
+                if (ex.type === 'boss') {
+                    state.bossHP -= 20;
+                    updateBossHP();
+                    if (state.bossHP <= 0) {
+                        showAchievement('Boss vaincu ! 🏆');
+                        setTimeout(nextQuestion, 1000);
+                        return;
+                    }
+                }
+                
+                setTimeout(nextQuestion, 1000);
+            } else {
+                if (btnElement) btnElement.classList.add('wrong');
+                updateDog('sad');
+                state.errors.push({
+                    exercise: ex.title,
+                    question: q.q,
+                    yourAnswer: selected,
+                    correctAnswer: correct
+                });
+                
+                setTimeout(() => {
+                    if (btnElement) btnElement.classList.remove('wrong');
+                }, 500);
+            }
+            updateStats();
+        }
+
+        function updateBossHP() {
+            const bar = document.querySelector('.boss-hp-fill');
+            if (bar) {
+                bar.style.width = state.bossHP + '%';
+            }
+        }
+
+        function nextQuestion() {
+            state.currentQ++;
+            state.hintUsed = false;
+            
+            if (state.currentQ >= exercises[state.currentEx].questions.length) {
+                state.currentEx++;
+                state.currentQ = 0;
+            }
+            
+            if (state.currentEx >= exercises.length) {
+                endGame();
+            } else {
+                renderExercise();
+            }
+        }
+
+        function spinWheel() {
+            const wheel = document.getElementById('wheel');
+            const btn = document.getElementById('spinBtn');
+            const result = document.getElementById('wheelResult');
+            
+            btn.disabled = true;
+            const spins = 5 + Math.random() * 5;
+            const degrees = spins * 360 + Math.random() * 360;
+            
+            wheel.style.transform = `rotate(${degrees}deg)`;
+            
+            setTimeout(() => {
+                const normalized = degrees % 360;
+                let prize = '';
+                if (normalized < 90) {
+                    prize = '+50 pièces ! 🪙';
+                    state.coins += 50;
+                } else if (normalized < 180) {
+                    prize = '+100 XP ! ⭐';
+                    state.xp += 100;
+                } else if (normalized < 270) {
+                    prize = 'Indice gratuit ! 💡';
+                    state.hintUsed = true;
+                } else {
+                    prize = '-10 pièces (pas de chance !) 😅';
+                    state.coins = Math.max(0, state.coins - 10);
+                }
+                
+                result.textContent = prize;
+                updateStats();
+                
+                setTimeout(() => {
+                    document.getElementById('wheelModal').style.display = 'none';
+                    wheel.style.transform = 'rotate(0deg)';
+                    btn.disabled = false;
+                    result.textContent = '';
+                }, 2000);
+            }, 4000);
+        }
+
+        function endGame() {
+            document.getElementById('gameScreen').classList.remove('active');
+            document.getElementById('endScreen').classList.add('active');
+            
+            document.getElementById('certName').textContent = state.playerName;
+            document.getElementById('finalXP').textContent = state.xp + ' XP';
+            document.getElementById('finalCoins').textContent = state.coins + ' 🪙';
+            
+            const totalQ = exercises.reduce((acc, ex) => acc + ex.questions.length, 0);
+            const wrongQ = state.errors.length;
+            const accuracy = Math.round(((totalQ - wrongQ) / totalQ) * 100);
+            document.getElementById('finalAccuracy').textContent = accuracy + '%';
+            
+            if (accuracy === 100) {
+                showAchievement('Résultat parfait ! 🌟');
+            }
+            
+            if (state.errors.length > 0) {
+                document.getElementById('errorsList').style.display = 'block';
+                const errContent = document.getElementById('errorsContent');
+                state.errors.forEach(err => {
+                    const div = document.createElement('div');
+                    div.className = 'error-item';
+                    div.innerHTML = `<strong>${err.exercise}</strong><br>Question : ${err.question}<br>Ta réponse : ${err.yourAnswer} ❌<br>Correct : ${err.correctAnswer} ✅`;
+                    errContent.appendChild(div);
+                });
+            }
+        }
+
+        function submitResults() {
+            const totalQ = exercises.reduce((acc, ex) => acc + ex.questions.length, 0);
+            const wrongQ = state.errors.length;
+            const accuracy = Math.round(((totalQ - wrongQ) / totalQ) * 100);
+            
+            document.getElementById('formName').value = state.playerName;
+            document.getElementById('formXP').value = state.xp;
+            document.getElementById('formCoins').value = state.coins;
+            document.getElementById('formAccuracy').value = accuracy + '%';
+            
+            let errorsText = state.errors.map(e => `${e.exercise} : "${e.question}" - a répondu "${e.yourAnswer}" au lieu de "${e.correctAnswer}"`).join(' ; ');
+            if (!errorsText) errorsText = 'Aucune erreur ! Parfait !';
+            document.getElementById('formErrors').value = errorsText;
+            
+            const form = document.getElementById('emailForm');
+            const status = document.getElementById('submitStatus');
+            
+            status.textContent = 'Envoi en cours...';
+            
+            fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                headers: {
+                    'Accept': 'application/json'
+                }
+            }).then(response => {
+                if (response.ok) {
+                    status.textContent = '✅ Résultats envoyés avec succès à eeniaaaa@gmail.com !';
+                    status.style.color = 'green';
+                } else {
+                    throw new Error('Network response was not ok');
+                }
+            }).catch(error => {
+                status.textContent = '❌ Erreur d\'envoi. Essayez plus tard ou utilisez mailto.';
+                status.style.color = 'red';
+                window.location.href = `mailto:eeniaaaa@gmail.com?subject=Résultats d'apprentissage du français&body=Nom : ${state.playerName}%0D%0AXP : ${state.xp}%0D%0APièces : ${state.coins}%0D%0APrécision : ${accuracy}%25%0D%0AErreurs : ${encodeURIComponent(errorsText)}`;
+            });
+        }
+
+        window.onload = () => {
+            updateDog('neutral');
+        };
+    </script>
+</body>
+</html>
