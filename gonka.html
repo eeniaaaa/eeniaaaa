@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ma Journée Pixel</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Courier New', monospace;
+  image-rendering: pixelated;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+}
+
+body {
+  background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  color: #fff;
+  overflow-x: hidden;
+}
+
+.container {
+  max-width: 800px;
+  width: 100%;
+  background: #0f3460;
+  border: 4px solid #e94560;
+  box-shadow: 0 0 0 4px #16213e, 0 0 0 8px #e94560, 0 0 40px rgba(233, 69, 96, 0.5);
+  padding: 30px;
+  position: relative;
+}
+
+.screen {
+  display: none;
+}
+
+.screen.active {
+  display: block;
+  animation: fadeIn 0.3s;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+h1 {
+  font-size: 2.5em;
+  text-align: center;
+  color: #e94560;
+  text-shadow: 4px 4px 0 #16213e;
+  margin-bottom: 20px;
+  letter-spacing: 2px;
+}
+
+h2 {
+  font-size: 1.8em;
+  color: #f5a623;
+  text-shadow: 2px 2px 0 #16213e;
+  margin-bottom: 15px;
+}
+
+.btn {
+  background: #e94560;
+  color: #fff;
+  border: none;
+  padding: 15px 30px;
+  font-size: 1.2em;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #a02040, 0 6px 10px rgba(0,0,0,0.3);
+  transition: all 0.1s;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin: 5px;
+  font-family: 'Courier New', monospace;
+}
+
+.btn:hover {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #a02040, 0 4px 6px rgba(0,0,0,0.3);
+}
+
+.btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 #a02040;
+}
+
+.btn-secondary {
+  background: #f5a623;
+  box-shadow: 0 4px 0 #c07010, 0 6px 10px rgba(0,0,0,0.3);
+}
+
+.btn-secondary:hover {
+  box-shadow: 0 2px 0 #c07010, 0 4px 6px rgba(0,0,0,0.3);
+}
+
+.btn-secondary:active {
+  box-shadow: 0 0 0 #c07010;
+}
+
+.btn-small {
+  padding: 10px 20px;
+  font-size: 1em;
+}
+
+input[type="text"] {
+  background: #16213e;
+  border: 3px solid #e94560;
+  color: #fff;
+  padding: 12px;
+  font-size: 1.2em;
+  width: 100%;
+  margin: 10px 0;
+  font-family: 'Courier New', monospace;
+  text-align: center;
+}
+
+input[type="text"]:focus {
+  outline: none;
+  border-color: #f5a623;
+}
+
+.info-box {
+  background: #16213e;
+  border: 3px solid #f5a623;
+  padding: 20px;
+  margin: 20px 0;
+  font-size: 1.1em;
+  line-height: 1.6;
+}
+
+.pixel-character {
+  width: 60px;
+  height: 60px;
+  margin: 20px auto;
+  position: relative;
+  animation: bounce 0.5s infinite alternate;
+}
+
+@keyframes bounce {
+  from { transform: translateY(0); }
+  to { transform: translateY(-10px); }
+}
+
+.pixel-character::before {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: 
+    linear-gradient(90deg, #f5a623 0%, #f5a623 100%) 20% 0/20% 30% no-repeat,
+    linear-gradient(90deg, #e94560 0%, #e94560 100%) 0 30%/100% 40% no-repeat,
+    linear-gradient(90deg, #16213e 0%, #16213e 100%) 20% 70%/60% 30% no-repeat;
+  box-shadow: inset 0 0 0 2px #000;
+}
+
+.game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.stat {
+  background: #16213e;
+  border: 2px solid #e94560;
+  padding: 10px 15px;
+  font-size: 1.1em;
+  font-weight: bold;
+}
+
+.stat-timer {
+  color: #f5a623;
+  font-size: 1.5em;
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.stat-streak {
+  color: #4ecdc4;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 30px;
+  background: #16213e;
+  border: 3px solid #e94560;
+  margin: 20px 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4ecdc4, #44a08d);
+  width: 0%;
+  transition: width 0.3s;
+  position: relative;
+}
+
+.progress-character {
+  position: absolute;
+  right: -30px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  background: #f5a623;
+  border: 2px solid #000;
+  animation: run 0.3s infinite alternate;
+}
+
+@keyframes run {
+  from { transform: translateY(-50%) translateX(0); }
+  to { transform: translateY(-50%) translateX(5px); }
+}
+
+.question-card {
+  background: #16213e;
+  border: 4px solid #f5a623;
+  padding: 30px;
+  margin: 20px 0;
+  font-size: 1.3em;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.answers {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+  margin: 20px 0;
+}
+
+.answer-btn {
+  background: #16213e;
+  border: 3px solid #4ecdc4;
+  color: #fff;
+  padding: 20px;
+  font-size: 1.2em;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'Courier New', monospace;
+  font-weight: bold;
+}
+
+.answer-btn:hover {
+  background: #4ecdc4;
+  transform: scale(1.05);
+}
+
+.answer-btn.correct {
+  background: #4ecdc4;
+  border-color: #44a08d;
+  animation: correctFlash 0.5s;
+}
+
+.answer-btn.wrong {
+  background: #e94560;
+  border-color: #a02040;
+  animation: wrongShake 0.5s;
+}
+
+@keyframes correctFlash {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+@keyframes wrongShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-10px); }
+  75% { transform: translateX(10px); }
+}
+
+.feedback {
+  text-align: center;
+  padding: 20px;
+  margin: 20px 0;
+  font-size: 1.3em;
+  font-weight: bold;
+  display: none;
+}
+
+.feedback.show {
+  display: block;
+  animation: slideIn 0.3s;
+}
+
+@keyframes slideIn {
+  from { transform: translateY(-20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.feedback.correct {
+  background: #4ecdc4;
+  color: #16213e;
+  border: 3px solid #44a08d;
+}
+
+.feedback.wrong {
+  background: #e94560;
+  border: 3px solid #a02040;
+}
+
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+  margin: 20px 0;
+}
+
+.result-item {
+  background: #16213e;
+  border: 3px solid #e94560;
+  padding: 15px;
+  text-align: center;
+}
+
+.result-value {
+  font-size: 2em;
+  color: #f5a623;
+  font-weight: bold;
+  margin: 10px 0;
+}
+
+.result-label {
+  font-size: 0.9em;
+  color: #4ecdc4;
+}
+
+.leaderboard {
+  background: #16213e;
+  border: 3px solid #f5a623;
+  padding: 20px;
+  margin: 20px 0;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.leaderboard-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  margin: 8px 0;
+  background: #0f3460;
+  border: 2px solid #4ecdc4;
+  font-size: 1.1em;
+}
+
+.leaderboard-item.top-3 {
+  border-color: #f5a623;
+  background: linear-gradient(90deg, #f5a623 0%, #0f3460 100%);
+}
+
+.leaderboard-item.current {
+  border-color: #e94560;
+  background: linear-gradient(90deg, #e94560 0%, #0f3460 100%);
+}
+
+.rank {
+  font-size: 1.5em;
+  font-weight: bold;
+  color: #f5a623;
+  min-width: 40px;
+}
+
+.errors-list {
+  background: #16213e;
+  border: 3px solid #e94560;
+  padding: 20px;
+  margin: 20px 0;
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.error-item {
+  background: #0f3460;
+  border: 2px solid #f5a623;
+  padding: 15px;
+  margin: 15px 0;
+}
+
+.error-question {
+  font-size: 1.2em;
+  margin-bottom: 10px;
+  color: #fff;
+}
+
+.error-your-answer {
+  color: #e94560;
+  margin: 5px 0;
+}
+
+.error-correct {
+  color: #4ecdc4;
+  margin: 5px 0;
+}
+
+.error-explanation {
+  color: #f5a623;
+  font-style: italic;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #4ecdc4;
+}
+
+.countdown {
+  font-size: 5em;
+  text-align: center;
+  color: #f5a623;
+  text-shadow: 4px 4px 0 #16213e;
+  animation: countPulse 1s;
+}
+
+@keyframes countPulse {
+  0% { transform: scale(0.5); opacity: 0; }
+  50% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.achievement {
+  background: linear-gradient(135deg, #f5a623, #e94560);
+  border: 3px solid #fff;
+  padding: 15px;
+  margin: 10px 0;
+  text-align: center;
+  font-weight: bold;
+  animation: achievePop 0.5s;
+}
+
+@keyframes achievePop {
+  0% { transform: scale(0); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+.buttons-center {
+  text-align: center;
+  margin: 20px 0;
+}
+
+@media (max-width: 600px) {
+  .container {
+    padding: 15px;
+  }
+  
+  h1 {
+    font-size: 1.8em;
+  }
+  
+  .answers {
+    grid-template-columns: 1fr;
+  }
+  
+  .results-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .game-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .stat {
+    text-align: center;
+  }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  
+  <!-- ÉCRAN D'ACCUEIL -->
+  <div id="home-screen" class="screen active">
+    <h1>🎮 MA JOURNÉE PIXEL</h1>
+    <div class="pixel-character"></div>
+    <div class="info-box">
+      <strong>Verbes pronominaux au présent</strong><br>
+      Vocabulaire des activités quotidiennes<br>
+      Classe: 8ème
+    </div>
+    <input type="text" id="player-name" placeholder="Ton pseudo" maxlength="15">
+    <div class="buttons-center">
+      <button class="btn" onclick="startCountdown()">▶ COMMENCER LA COURSE</button>
+      <button class="btn btn-secondary" onclick="showScreen('training-screen')">🏋️ ENTRAÎNEMENT</button>
+      <button class="btn btn-secondary" onclick="showScreen('leaderboard-screen')">🏆 CLASSEMENT</button>
+      <button class="btn btn-secondary" onclick="showScreen('help-screen')">❓ COMMENT JOUER</button>
+    </div>
+  </div>
+
+  <!-- ÉCRAN D'AIDE -->
+  <div id="help-screen" class="screen">
+    <h2>❓ COMMENT JOUER</h2>
+    <div class="info-box">
+      <p><strong>🎯 Objectif:</strong></p>
+      <p>Conjuguer les verbes pronominaux au présent et reconnaître le vocabulaire des activités quotidiennes.</p>
+      <br>
+      <p><strong>⏱️ Durée:</strong> 90 secondes</p>
+      <br>
+      <p><strong>💯 Points:</strong></p>
+      <ul style="margin-left: 20px;">
+        <li>Bonne réponse: 100 points</li>
+        <li>Série de 3: +50 bonus</li>
+        <li>Série de 5: +100 bonus</li>
+        <li>Série de 10: +200 bonus</li>
+      </ul>
+      <br>
+      <p><strong>🎮 Contrôles:</strong></p>
+      <p>Clique sur la bonne réponse. Le personnage avance!</p>
+      <br>
+      <p><strong>⚠️ Erreur:</strong></p>
+      <p>La série est remise à zéro, mais tu peux continuer!</p>
+    </div>
+    <div class="buttons-center">
+      <button class="btn" onclick="showScreen('home-screen')">← RETOUR</button>
+    </div>
+  </div>
+
+  <!-- ÉCRAN D'ENTRAÎNEMENT -->
+  <div id="training-screen" class="screen">
+    <h2>🏋️ ENTRAÎNEMENT</h2>
+    <div class="info-box">
+      Mode sans limite de temps. Prends ton temps pour réfléchir!
+    </div>
+    <div id="training-question" class="question-card"></div>
+    <div id="training-answers" class="answers"></div>
+    <div id="training-feedback" class="feedback"></div>
+    <div class="buttons-center">
+      <button class="btn btn-small" onclick="nextTrainingQuestion()">SUIVANT →</button>
+      <button class="btn btn-secondary btn-small" onclick="showScreen('home-screen')">← RETOUR</button>
+    </div>
+  </div>
+
+  <!-- ÉCRAN DE COMPTE À REBOURS -->
+  <div id="countdown-screen" class="screen">
+    <div id="countdown-display" class="countdown">3</div>
+  </div>
+
+  <!-- ÉCRAN DE JEU -->
+  <div id="game-screen" class="screen">
+    <div class="game-header">
+      <div class="stat stat-timer">⏱️ <span id="timer">90</span>s</div>
+      <div class="stat">💯 <span id="score">0</span></div>
+      <div class="stat stat-streak">🔥 <span id="streak">0</span></div>
+    </div>
+    
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill">
+        <div class="progress-character"></div>
+      </div>
+    </div>
+    
+    <div id="question" class="question-card"></div>
+    <div id="answers" class="answers"></div>
+    <div id="feedback" class="feedback"></div>
+  </div>
+
+  <!-- ÉCRAN DE RÉSULTATS -->
+  <div id="results-screen" class="screen">
+    <h2>🏁 RÉSULTATS</h2>
+    <div class="results-grid">
+      <div class="result-item">
+        <div class="result-label">SCORE TOTAL</div>
+        <div class="result-value" id="final-score">0</div>
+      </div>
+      <div class="result-item">
+        <div class="result-label">QUESTIONS</div>
+        <div class="result-value" id="final-questions">0</div>
+      </div>
+      <div class="result-item">
+        <div class="result-label">CORRECTES</div>
+        <div class="result-value" id="final-correct">0</div>
+      </div>
+      <div class="result-item">
+        <div class="result-label">ERREURS</div>
+        <div class="result-value" id="final-wrong">0</div>
+      </div>
+      <div class="result-item">
+        <div class="result-label">PRÉCISION</div>
+        <div class="result-value" id="final-accuracy">0%</div>
+      </div>
+      <div class="result-item">
+        <div class="result-label">MEILLEURE SÉRIE</div>
+        <div class="result-value" id="final-streak">0</div>
+      </div>
+    </div>
+    <div id="record-notification"></div>
+    <div id="achievements-list"></div>
+    <div class="buttons-center">
+      <button class="btn" onclick="startCountdown()">🔄 REJOUER</button>
+      <button class="btn btn-secondary" onclick="showScreen('errors-screen')">📝 TRAVAIL SUR LES ERREURS</button>
+      <button class="btn btn-secondary" onclick="showScreen('leaderboard-screen')">🏆 CLASSEMENT</button>
+      <button class="btn btn-secondary" onclick="showScreen('home-screen')">🏠 ACCUEIL</button>
+    </div>
+  </div>
+
+  <!-- ÉCRAN DU CLASSEMENT -->
+  <div id="leaderboard-screen" class="screen">
+    <h2>🏆 CLASSEMENT</h2>
+    <div id="leaderboard" class="leaderboard"></div>
+    <div class="buttons-center">
+      <button class="btn btn-secondary btn-small" onclick="exportResults()">📥 EXPORTER CSV</button>
+      <button class="btn btn-small" onclick="clearLeaderboard()">🗑️ EFFACER</button>
+      <button class="btn" onclick="showScreen('home-screen')">← RETOUR</button>
+    </div>
+  </div>
+
+  <!-- ÉCRAN DES ERREURS -->
+  <div id="errors-screen" class="screen">
+    <h2>📝 TRAVAIL SUR LES ERREURS</h2>
+    <div id="errors-list" class="errors-list"></div>
+    <div class="buttons-center">
+      <button class="btn" onclick="showScreen('home-screen')">← RETOUR</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// === DONNÉES DU JEU ===
+const verbs = [
+  { inf: 'se lever', stem: 'lèv', stem_nous: 'lev', stem_vous: 'lev', meaning: 'вставать' },
+  { inf: 'se coucher', stem: 'couch', stem_nous: 'couch', stem_vous: 'couch', meaning: 'ложиться' },
+  { inf: 'se brosser', stem: 'bross', stem_nous: 'bross', stem_vous: 'bross', meaning: 'чистить (себя)' },
+  { inf: 'se laver', stem: 'lav', stem_nous: 'lav', stem_vous: 'lav', meaning: 'мыться' },
+  { inf: "s'habiller", stem: 'habill', stem_nous: 'habill', stem_vous: 'habill', meaning: 'одеваться' },
+  { inf: 'se déshabiller', stem: 'déshabill', stem_nous: 'déshabill', stem_vous: 'déshabill', meaning: 'раздеваться' },
+  { inf: 'se peigner', stem: 'peign', stem_nous: 'peign', stem_vous: 'peign', meaning: 'причёсываться' },
+  { inf: 'se raser', stem: 'ras', stem_nous: 'ras', stem_vous: 'ras', meaning: 'бриться' },
+  { inf: 'se maquiller', stem: 'maquill', stem_nous: 'maquill', stem_vous: 'maquill', meaning: 'краситься' },
+  { inf: 'se promener', stem: 'promèn', stem_nous: 'promen', stem_vous: 'promen', meaning: 'гулять' },
+  { inf: 'se reposer', stem: 'repos', stem_nous: 'repos', stem_vous: 'repos', meaning: 'отдыхать' },
+  { inf: "s'amuser", stem: 'amus', stem_nous: 'amus', stem_vous: 'amus', meaning: 'развлекаться' },
+  { inf: 'se dépêcher', stem: 'dépêch', stem_nous: 'dépêch', stem_vous: 'dépêch', meaning: 'спешить' },
+  { inf: 'se réveiller', stem: 'réveill', stem_nous: 'réveill', stem_vous: 'réveill', meaning: 'просыпаться' },
+  { inf: "s'endormir", stem: 'endorm', stem_nous: 'endorm', stem_vous: 'endorm', meaning: 'засыпать' },
+  { inf: 'se baigner', stem: 'baign', stem_nous: 'baign', stem_vous: 'baign', meaning: 'купаться' },
+  { inf: 'se doucher', stem: 'douch', stem_nous: 'douch', stem_vous: 'douch', meaning: 'принимать душ' },
+  { inf: 'se sécher', stem: 'sèch', stem_nous: 'sech', stem_vous: 'sech', meaning: 'вытираться' },
+  { inf: 'se chausser', stem: 'chauss', stem_nous: 'chauss', stem_vous: 'chauss', meaning: 'обуваться' },
+  { inf: 'se déchausser', stem: 'déchauss', stem_nous: 'déchauss', stem_vous: 'déchauss', meaning: 'разуваться' },
+  { inf: "s'ennuyer", stem: 'ennui', stem_nous: 'ennuy', stem_vous: 'ennuy', meaning: 'скучать' },
+  { inf: 'se fâcher', stem: 'fâch', stem_nous: 'fâch', stem_vous: 'fâch', meaning: 'сердиться' },
+  { inf: 'se calmer', stem: 'calm', stem_nous: 'calm', stem_vous: 'calm', meaning: 'успокаиваться' },
+  { inf: 'se préparer', stem: 'prépar', stem_nous: 'prépar', stem_vous: 'prépar', meaning: 'готовиться' }
+];
+
+const pronouns = [
+  { subj: 'je', refl: 'me', ending: 'e' },
+  { subj: 'tu', refl: 'te', ending: 'es' },
+  { subj: 'il', refl: 'se', ending: 'e' },
+  { subj: 'elle', refl: 'se', ending: 'e' },
+  { subj: 'nous', refl: 'nous', ending: 'ons' },
+  { subj: 'vous', refl: 'vous', ending: 'ez' },
+  { subj: 'ils', refl: 'se', ending: 'ent' },
+  { subj: 'elles', refl: 'se', ending: 'ent' }
+];
+
+const contexts = [
+  'Le matin',
+  'Le soir',
+  "Aujourd'hui",
+  'Tous les jours',
+  'Le weekend',
+  'Pendant les vacances',
+  'Avant le travail',
+  'Après le lycée',
+  'Avant de dormir',
+  'Au réveil'
+];
+
+// === ПЕРЕМЕННЫЕ ИГРЫ ===
+let gameState = {
+  score: 0,
+  streak: 0,
+  bestStreak: 0,
+  correct: 0,
+  wrong: 0,
+  skipped: 0,
+  timeLeft: 90,
+  timer: null,
+  currentQuestion: null,
+  errors: [],
+  playerName: '',
+  isTraining: false
+};
+
+// === ЗАГРУЗКА И СОХРАНЕНИЕ ===
+function loadLeaderboard() {
+  try {
+    const data = localStorage.getItem('pixelRaceLeaderboard');
+    return data ? JSON.parse(data) : [];
+  } catch(e) {
+    return [];
+  }
+}
+
+function saveLeaderboard(leaderboard) {
+  try {
+    localStorage.setItem('pixelRaceLeaderboard', JSON.stringify(leaderboard));
+  } catch(e) {
+    console.warn('Не удалось сохранить рейтинг');
+  }
+}
+
+function loadPlayerStats(name) {
+  try {
+    const data = localStorage.getItem('pixelRaceStats_' + name);
+    return data ? JSON.parse(data) : null;
+  } catch(e) {
+    return null;
+  }
+}
+
+function savePlayerStats(name, stats) {
+  try {
+    localStorage.setItem('pixelRaceStats_' + name, JSON.stringify(stats));
+  } catch(e) {
+    console.warn('Не удалось сохранить статистику');
+  }
+}
+
+// === НАВИГАЦИЯ ===
+function showScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  
+  if (screenId === 'leaderboard-screen') {
+    renderLeaderboard();
+  }
+  if (screenId === 'errors-screen') {
+    renderErrors();
+  }
+  if (screenId === 'training-screen') {
+    gameState.isTraining = true;
+    nextTrainingQuestion();
+  }
+}
+
+// === ГЕНЕРАЦИЯ ВОПРОСОВ ===
+function generateQuestion() {
+  const verb = verbs[Math.floor(Math.random() * verbs.length)];
+  const pronoun = pronouns[Math.floor(Math.random() * pronouns.length)];
+  const context = contexts[Math.floor(Math.random() * contexts.length)];
+  
+  let correctAnswer;
+  let stem = (pronoun.subj === 'nous' || pronoun.subj === 'vous') ? verb.stem_nous : verb.stem;
+  
+  if (verb.inf.startsWith("s'") || verb.inf.startsWith("se ")) {
+    const reflexive = pronoun.refl;
+    const beforeVowel = reflexive === 'me' || reflexive === 'te' || reflexive === 'se';
+    const reflDisplay = beforeVowel && verb.inf.startsWith("s'") ? "s'" : reflexive + ' ';
+    
+    correctAnswer = reflDisplay + stem + pronoun.ending;
+  }
+  
+  const questionText = `${context}, ${pronoun.subj} ___ (${verb.inf}).`;
+  
+  const wrongAnswers = generateWrongAnswers(verb, pronoun, correctAnswer);
+  
+  const allAnswers = [correctAnswer, ...wrongAnswers].sort(() => Math.random() - 0.5);
+  
+  return {
+    question: questionText,
+    correct: correctAnswer,
+    answers: allAnswers,
+    verb: verb,
+    pronoun: pronoun
+  };
+}
+
+function generateWrongAnswers(verb, pronoun, correctAnswer) {
+  const wrongs = [];
+  const used = new Set([correctAnswer]);
+  
+  const otherPronouns = pronouns.filter(p => p.subj !== pronoun.subj);
+  const shuffled = otherPronouns.sort(() => Math.random() - 0.5);
+  
+  for (let i = 0; i < shuffled.length && wrongs.length < 3; i++) {
+    const p = shuffled[i];
+    let stem = (p.subj === 'nous' || p.subj === 'vous') ? verb.stem_nous : verb.stem;
+    const reflexive = p.refl;
+    const beforeVowel = reflexive === 'me' || reflexive === 'te' || reflexive === 'se';
+    const reflDisplay = beforeVowel && verb.inf.startsWith("s'") ? "s'" : reflexive + ' ';
+    const wrong = reflDisplay + stem + p.ending;
+    
+    if (!used.has(wrong)) {
+      wrongs.push(wrong);
+      used.add(wrong);
+    }
+  }
+  
+  while (wrongs.length < 3) {
+    const p = pronouns[Math.floor(Math.random() * pronouns.length)];
+    let stem = (p.subj === 'nous' || p.subj === 'vous') ? verb.stem_nous : verb.stem;
+    const reflexive = p.refl;
+    const beforeVowel = reflexive === 'me' || reflexive === 'te' || reflexive === 'se';
+    const reflDisplay = beforeVowel && verb.inf.startsWith("s'") ? "s'" : reflexive + ' ';
+    const wrong = reflDisplay + stem + p.ending;
+    
+    if (!used.has(wrong)) {
+      wrongs.push(wrong);
+      used.add(wrong);
+    }
+  }
+  
+  return wrongs;
+}
+
+// === ОБРАТНЫЙ ОТСЧЁТ ===
+function startCountdown() {
+  const nameInput = document.getElementById('player-name');
+  gameState.playerName = nameInput.value.trim() || 'Joueur';
+  
+  showScreen('countdown-screen');
+  const display = document.getElementById('countdown-display');
+  
+  let count = 3;
+  display.textContent = count;
+  
+  const interval = setInterval(() => {
+    count--;
+    if (count > 0) {
+      display.textContent = count;
+    } else if (count === 0) {
+      display.textContent = 'PARTEZ!';
+    } else {
+      clearInterval(interval);
+      startGame();
+    }
+  }, 1000);
+}
+
+// === НАЧАЛО ИГРЫ ===
+function startGame() {
+  gameState.score = 0;
+  gameState.streak = 0;
+  gameState.bestStreak = 0;
+  gameState.correct = 0;
+  gameState.wrong = 0;
+  gameState.skipped = 0;
+  gameState.timeLeft = 90;
+  gameState.errors = [];
+  gameState.isTraining = false;
+  
+  showScreen('game-screen');
+  updateUI();
+  nextQuestion();
+  startTimer();
+}
+
+function startTimer() {
+  gameState.timer = setInterval(() => {
+    gameState.timeLeft--;
+    document.getElementById('timer').textContent = gameState.timeLeft;
+    
+    if (gameState.timeLeft <= 0) {
+      endGame();
+    }
+  }, 1000);
+}
+
+function endGame() {
+  clearInterval(gameState.timer);
+  showResults();
+}
+
+// === ИГРОВОЙ ПРОЦЕСС ===
+function nextQuestion() {
+  gameState.currentQuestion = generateQuestion();
+  const q = gameState.currentQuestion;
+  
+  document.getElementById('question').textContent = q.question;
+  
+  const answersDiv = document.getElementById('answers');
+  answersDiv.innerHTML = '';
+  
+  q.answers.forEach(answer => {
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.textContent = answer;
+    btn.onclick = () => checkAnswer(answer, btn);
+    answersDiv.appendChild(btn);
+  });
+  
+  document.getElementById('feedback').classList.remove('show');
+}
+
+function checkAnswer(answer, btn) {
+  const q = gameState.currentQuestion;
+  const feedback = document.getElementById('feedback');
+  
+  document.querySelectorAll('.answer-btn').forEach(b => b.onclick = null);
+  
+  if (answer === q.correct) {
+    btn.classList.add('correct');
+    gameState.correct++;
+    gameState.streak++;
+    if (gameState.streak > gameState.bestStreak) {
+      gameState.bestStreak = gameState.streak;
+    }
+    
+    let points = 100;
+    if (gameState.streak === 3) points += 50;
+    if (gameState.streak === 5) points += 100;
+    if (gameState.streak === 10) points += 200;
+    
+    gameState.score += points;
+    
+    feedback.className = 'feedback correct show';
+    feedback.textContent = `✓ CORRECT! +${points} points`;
+    
+    setTimeout(() => {
+      if (gameState.timeLeft > 0 && !gameState.isTraining) {
+        nextQuestion();
+      }
+    }, 1000);
+    
+  } else {
+    btn.classList.add('wrong');
+    gameState.wrong++;
+    gameState.streak = 0;
+    
+    gameState.errors.push({
+      question: q.question,
+      yourAnswer: answer,
+      correctAnswer: q.correct,
+      verb: q.verb,
+      pronoun: q.pronoun
+    });
+    
+    document.querySelectorAll('.answer-btn').forEach(b => {
+      if (b.textContent === q.correct) {
+        b.classList.add('correct');
+      }
+    });
+    
+    feedback.className = 'feedback wrong show';
+    feedback.innerHTML = `✗ Incorrect<br>Réponse: ${q.correct}`;
+    
+    setTimeout(() => {
+      if (gameState.timeLeft > 0 && !gameState.isTraining) {
+        nextQuestion();
+      }
+    }, 2000);
+  }
+  
+  updateUI();
+}
+
+function updateUI() {
+  document.getElementById('score').textContent = gameState.score;
+  document.getElementById('streak').textContent = gameState.streak;
+  
+  const progress = Math.min((gameState.correct / 10) * 100, 100);
+  document.getElementById('progress-fill').style.width = progress + '%';
+}
+
+// === РЕЖИМ ТРЕНИРОВКИ ===
+function nextTrainingQuestion() {
+  gameState.currentQuestion = generateQuestion();
+  const q = gameState.currentQuestion;
+  
+  document.getElementById('training-question').textContent = q.question;
+  
+  const answersDiv = document.getElementById('training-answers');
+  answersDiv.innerHTML = '';
+  
+  q.answers.forEach(answer => {
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.textContent = answer;
+    btn.onclick = () => checkTrainingAnswer(answer, btn);
+    answersDiv.appendChild(btn);
+  });
+  
+  document.getElementById('training-feedback').classList.remove('show');
+}
+
+function checkTrainingAnswer(answer, btn) {
+  const q = gameState.currentQuestion;
+  const feedback = document.getElementById('training-feedback');
+  
+  document.querySelectorAll('#training-answers .answer-btn').forEach(b => b.onclick = null);
+  
+  if (answer === q.correct) {
+    btn.classList.add('correct');
+    feedback.className = 'feedback correct show';
+    feedback.textContent = '✓ CORRECT!';
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('#training-answers .answer-btn').forEach(b => {
+      if (b.textContent === q.correct) {
+        b.classList.add('correct');
+      }
+    });
+    feedback.className = 'feedback wrong show';
+    feedback.innerHTML = `✗ Incorrect<br>Réponse: ${q.correct}<br><small>${getExplanation(q.verb, q.pronoun)}</small>`;
+  }
+}
+
+function getExplanation(verb, pronoun) {
+  return `${pronoun.subj} → ${pronoun.refl} + ${verb.stem} + ${pronoun.ending}`;
+}
+
+// === РЕЗУЛЬТАТЫ ===
+function showResults() {
+  showScreen('results-screen');
+  
+  const total = gameState.correct + gameState.wrong;
+  const accuracy = total > 0 ? Math.round((gameState.correct / total) * 100) : 0;
+  
+  document.getElementById('final-score').textContent = gameState.score;
+  document.getElementById('final-questions').textContent = total;
+  document.getElementById('final-correct').textContent = gameState.correct;
+  document.getElementById('final-wrong').textContent = gameState.wrong;
+  document.getElementById('final-accuracy').textContent = accuracy + '%';
+  document.getElementById('final-streak').textContent = gameState.bestStreak;
+  
+  saveResult(gameState.playerName, gameState.score, gameState.correct, total, accuracy, gameState.bestStreak);
+  
+  checkAchievements();
+  checkRecord();
+}
+
+function saveResult(name, score, correct, total, accuracy, bestStreak) {
+  const leaderboard = loadLeaderboard();
+  
+  const existing = leaderboard.find(e => e.name === name);
+  if (existing) {
+    if (score > existing.score) {
+      existing.score = score;
+      existing.correct = correct;
+      existing.total = total;
+      existing.accuracy = accuracy;
+      existing.bestStreak = bestStreak;
+      existing.date = new Date().toLocaleDateString('fr-FR');
+    }
+  } else {
+    leaderboard.push({
+      name: name,
+      score: score,
+      correct: correct,
+      total: total,
+      accuracy: accuracy,
+      bestStreak: bestStreak,
+      date: new Date().toLocaleDateString('fr-FR')
+    });
+  }
+  
+  leaderboard.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    if (b.accuracy !== a.accuracy) return b.accuracy - a.accuracy;
+    return b.correct - a.correct;
+  });
+  
+  saveLeaderboard(leaderboard);
+  
+  const stats = loadPlayerStats(name) || { games: 0, bestScore: 0, bestAccuracy: 0, bestStreak: 0 };
+  stats.games++;
+  if (score > stats.bestScore) stats.bestScore = score;
+  if (accuracy > stats.bestAccuracy) stats.bestAccuracy = accuracy;
+  if (bestStreak > stats.bestStreak) stats.bestStreak = bestStreak;
+  savePlayerStats(name, stats);
+}
+
+function checkRecord() {
+  const stats = loadPlayerStats(gameState.playerName);
+  const notification = document.getElementById('record-notification');
+  
+  if (stats && stats.games > 1) {
+    const prevBest = loadPreviousScore(gameState.playerName);
+    if (gameState.score > prevBest) {
+      notification.innerHTML = `
+        <div class="achievement">
+          🎉 NOUVEAU RECORD PERSONNEL!<br>
+          ${prevBest} → ${gameState.score} points (+${gameState.score - prevBest})
+        </div>
+      `;
+    } else {
+      notification.innerHTML = '';
+    }
+  } else {
+    notification.innerHTML = '';
+  }
+}
+
+function loadPreviousScore(name) {
+  const leaderboard = loadLeaderboard();
+  const entry = leaderboard.find(e => e.name === name);
+  return entry ? entry.score : 0;
+}
+
+function checkAchievements() {
+  const achievements = [];
+  const stats = loadPlayerStats(gameState.playerName);
+  
+  if (stats && stats.games === 1) {
+    achievements.push('🚀 PREMIER DÉPART');
+  }
+  
+  const total = gameState.correct + gameState.wrong;
+  if (total >= 5 && gameState.wrong === 0) {
+    achievements.push('✨ SANS ERREUR');
+  }
+  
+  if (gameState.bestStreak >= 5) {
+    achievements.push('⚡ MODE TURBO');
+  }
+  
+  if (gameState.bestStreak >= 10) {
+    achievements.push('🔥 MAÎTRE DES SÉRIES');
+  }
+  
+  if (total >= 10 && (gameState.correct / total) >= 0.9) {
+    achievements.push('🎯 PRÉCISION');
+  }
+  
+  const list = document.getElementById('achievements-list');
+  if (achievements.length > 0) {
+    list.innerHTML = achievements.map(a => `<div class="achievement">${a}</div>`).join('');
+  } else {
+    list.innerHTML = '';
+  }
+}
+
+// === КЛАССИФИКАЦИЯ ===
+function renderLeaderboard() {
+  const leaderboard = loadLeaderboard();
+  const div = document.getElementById('leaderboard');
+  
+  if (leaderboard.length === 0) {
+    div.innerHTML = '<p style="text-align:center;padding:20px;">Aucun résultat pour le moment</p>';
+    return;
+  }
+  
+  div.innerHTML = leaderboard.map((entry, index) => {
+    const rank = index + 1;
+    const isTop3 = rank <= 3;
+    const isCurrent = entry.name === gameState.playerName;
+    const classes = ['leaderboard-item'];
+    if (isTop3) classes.push('top-3');
+    if (isCurrent) classes.push('current');
+    
+    return `
+      <div class="${classes.join(' ')}">
+        <div class="rank">${rank}</div>
+        <div style="flex:1;">
+          <strong>${entry.name}</strong><br>
+          <small>${entry.correct}/${entry.total} correctes | ${entry.accuracy}%</small>
+        </div>
+        <div style="text-align:right;">
+          <strong>${entry.score}</strong> pts<br>
+          <small>🔥 ${entry.bestStreak}</small>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function exportResults() {
+  const leaderboard = loadLeaderboard();
+  if (leaderboard.length === 0) {
+    alert('Aucun résultat à exporter');
+    return;
+  }
+  
+  let csv = 'Rang,Pseudo,Score,Correctes,Total,Précision,Meilleure série,Date\n';
+  leaderboard.forEach((entry, index) => {
+    csv += `${index + 1},${entry.name},${entry.score},${entry.correct},${entry.total},${entry.accuracy}%,${entry.bestStreak},${entry.date}\n`;
+  });
+  
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'classement_pixel_race.csv';
+  link.click();
+}
+
+function clearLeaderboard() {
+  if (confirm('Effacer tout le classement?')) {
+    localStorage.removeItem('pixelRaceLeaderboard');
+    renderLeaderboard();
+  }
+}
+
+// === РАБОТА НАД ОШИБКАМИ ===
+function renderErrors() {
+  const div = document.getElementById('errors-list');
+  
+  if (gameState.errors.length === 0) {
+    div.innerHTML = '<p style="text-align:center;padding:20px;">Aucune erreur! Parfait!</p>';
+    return;
+  }
+  
+  div.innerHTML = gameState.errors.map(error => `
+    <div class="error-item">
+      <div class="error-question">${error.question}</div>
+      <div class="error-your-answer">✗ Ta réponse: ${error.yourAnswer}</div>
+      <div class="error-correct">✓ Réponse correcte: ${error.correctAnswer}</div>
+      <div class="error-explanation">
+        ${getExplanation(error.verb, error.pronoun)}<br>
+        <small>${error.verb.inf} = ${error.verb.meaning}</small>
+      </div>
+    </div>
+  `).join('');
+}
+
+// === ИНИЦИАЛИЗАЦИЯ ===
+document.getElementById('player-name').value = localStorage.getItem('pixelRaceLastName') || '';
+document.getElementById('player-name').addEventListener('change', function() {
+  localStorage.setItem('pixelRaceLastName', this.value);
+});
+</script>
+</body>
+</html>
