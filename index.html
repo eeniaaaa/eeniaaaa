@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Футуристическая Викторина</title>
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-purple: #bc13fe;
+            --glass-bg: rgba(16, 18, 27, 0.75);
+            --glass-border: rgba(100, 200, 255, 0.25);
+            --success-color: #00ff88;
+            --error-color: #ff3255;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #050508;
+            color: #ffffff;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        /* === ВИДЕО СЛОИ === */
+        .video-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+        }
+
+        #videoWelcome {
+            z-index: 1;
+            opacity: 1;
+        }
+
+        .reaction-video {
+            z-index: 5;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .reaction-video.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* === UI СЛОЙ === */
+        #ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            pointer-events: none; /* Пропускаем клики сквозь пустые места */
+        }
+
+        /* Верхняя панель */
+        .top-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: auto;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, transparent 100%);
+        }
+
+        .game-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+        }
+
+        .stars-container {
+            display: flex;
+            gap: 10px;
+        }
+
+        .star {
+            font-size: 2rem;
+            color: #333;
+            transition: all 0.4s ease;
+            filter: drop-shadow(0 0 2px rgba(255,255,255,0.2));
+        }
+
+        .star.active {
+            color: #ffd700;
+            filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.8));
+            transform: scale(1.1);
+        }
+
+        .restart-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(4px);
+        }
+
+        .restart-btn:hover {
+            background: rgba(0, 243, 255, 0.2);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.4);
+        }
+
+        /* Панель вопросов (СТРОГО ЛЕВЫЙ НИЖНИЙ УГОЛ, 36% ширины) */
+        .question-panel {
+            position: absolute;
+            bottom: 40px;
+            left: 40px;
+            width: 36%;
+            min-width: 320px;
+            max-width: 500px;
+            pointer-events: auto;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .question-panel:hover {
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6), 
+                        0 0 20px rgba(0, 243, 255, 0.1),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        }
+
+        .question-counter {
+            font-size: 0.85rem;
+            color: var(--neon-purple);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .question-text {
+            font-size: 1.35rem;
+            font-weight: 600;
+            margin-bottom: 24px;
+            line-height: 1.4;
+            color: #ffffff;
+        }
+
+        .answers-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .answer-btn {
+            background: rgba(0, 243, 255, 0.05);
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            color: #ffffff;
+            padding: 16px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            text-align: left;
+            transition: all 0.25s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .answer-btn:hover:not(:disabled) {
+            background: rgba(0, 243, 255, 0.15);
+            border-color: var(--neon-blue);
+            transform: translateX(5px);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+        }
+
+        .answer-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+
+        .answer-btn.correct {
+            background: rgba(0, 255, 136, 0.25) !important;
+            border-color: var(--success-color) !important;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.3) !important;
+            color: #ffffff !important;
+        }
+
+        .answer-btn.incorrect {
+            background: rgba(255, 50, 85, 0.25) !important;
+            border-color: var(--error-color) !important;
+            box-shadow: 0 0 20px rgba(255, 50, 85, 0.3) !important;
+            color: #ffffff !important;
+        }
+
+        .feedback-msg {
+            margin-top: 16px;
+            font-size: 1rem;
+            font-weight: 600;
+            min-height: 24px;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .feedback-msg.visible {
+            opacity: 1;
+        }
+
+        .feedback-msg.error {
+            color: var(--error-color);
+            text-shadow: 0 0 8px rgba(255, 50, 85, 0.4);
+        }
+
+        /* Экран победы */
+        #victory-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 5, 8, 0.85);
+            backdrop-filter: blur(20px);
+            z-index: 20;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            pointer-events: auto;
+        }
+
+        #victory-screen.visible {
+            display: flex;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .victory-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            filter: drop-shadow(0 0 20px rgba(188, 19, 254, 0.5));
+        }
+
+        .victory-text {
+            font-size: 1.3rem;
+            color: #ccc;
+            margin-bottom: 40px;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+
+        .play-again-btn {
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            border: none;
+            color: #fff;
+            padding: 18px 40px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(188, 19, 254, 0.4);
+        }
+
+        .play-again-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(188, 19, 254, 0.6);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Адаптивность */
+        @media (max-width: 1024px) {
+            .question-panel {
+                width: 45%;
+                left: 30px;
+                bottom: 30px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .top-bar {
+                padding: 15px 20px;
+            }
+            .game-title {
+                font-size: 1.1rem;
+            }
+            .question-panel {
+                width: 90%;
+                left: 5%;
+                bottom: 20px;
+                min-width: unset;
+                padding: 20px;
+            }
+            .question-text {
+                font-size: 1.15rem;
+            }
+            .victory-title {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Фоновое видео (приветствие/цикл) -->
+    <video id="videoWelcome" class="video-layer" autoplay muted loop playsinline>
+        <source src="privet.mp4.mp4" type="video/mp4">
+    </video>
+
+    <!-- Видео реакции: Успех -->
+    <video id="videoSuccess" class="video-layer reaction-video" muted playsinline>
+        <source src="privet.mp4.mp4" type="video/mp4">
+    </video>
+
+    <!-- Видео реакции: Ошибка -->
+    <video id="videoOops" class="video-layer reaction-video" muted playsinline>
+        <source src="privet.mp4.mp4" type="video/mp4">
+    </video>
+
+    <!-- Слой интерфейса -->
+    <div id="ui-layer">
+        <div class="top-bar">
+            <div class="game-title">Лаборатория Знаний</div>
+            <div class="stars-container">
+                <span class="star" id="star1">★</span>
+                <span class="star" id="star2">★</span>
+                <span class="star" id="star3">★</span>
+            </div>
+            <button class="restart-btn" onclick="restartGame()">Начать заново</button>
+        </div>
+
+        <div class="question-panel">
+            <div class="question-counter" id="questionCounter">Вопрос 1 из 3</div>
+            <div class="question-text" id="questionText">Загрузка вопроса...</div>
+            <div class="answers-grid" id="answersGrid">
+                <!-- Кнопки генерируются через JS -->
+            </div>
+            <div class="feedback-msg" id="feedbackMsg"></div>
+        </div>
+    </div>
+
+    <!-- Экран победы -->
+    <div id="victory-screen">
+        <div class="victory-title">ПОЗДРАВЛЯЕМ!</div>
+        <div class="victory-text">Ты прошел все испытания и собрал три звезды!</div>
+        <button class="play-again-btn" onclick="restartGame()">Играть снова</button>
+    </div>
+
+    <script>
+        // === ДАННЫЕ ===
+        // Используем ровно 3 вопроса, как указано в требовании "три вопроса" и "После трех правильных ответов"
+        const questions = [
+            {
+                question: "I have got ___ apple.",
+                answers: ["a", "an"],
+                correctIndex: 1
+            },
+            {
+                question: "This is ___ cat.",
+                answers: ["a", "an"],
+                correctIndex: 0
+            },
+            {
+                question: "She has ___ orange pen.",
+                answers: ["a", "an"],
+                correctIndex: 1
+            }
+        ];
+
+        // === СОСТОЯНИЕ ===
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let isLocked = false;
+        let fallbackTimer = null;
+        let activeReactionHandler = null;
+
+        // === ЭЛЕМЕНТЫ DOM ===
+        const videoWelcome = document.getElementById('videoWelcome');
+        const videoSuccess = document.getElementById('videoSuccess');
+        const videoOops = document.getElementById('videoOops');
+        const questionCounter = document.getElementById('questionCounter');
+        const questionText = document.getElementById('questionText');
+        const answersGrid = document.getElementById('answersGrid');
+        const feedbackMsg = document.getElementById('feedbackMsg');
+        const victoryScreen = document.getElementById('victory-screen');
+
+        // === ИНИЦИАЛИЗАЦИЯ ===
+        function init() {
+            // Гарантируем воспроизведение фонового видео при загрузке
+            videoWelcome.play().catch(e => console.log("Autoplay blocked, waiting for interaction", e));
+            renderQuestion();
+        }
+
+        // === ОТРИСОВКА ВОПРОСА ===
+        function renderQuestion() {
+            const q = questions[currentQuestionIndex];
+            questionCounter.textContent = `Вопрос ${currentQuestionIndex + 1} из ${questions.length}`;
+            questionText.textContent = q.question;
+            feedbackMsg.textContent = '';
+            feedbackMsg.className = 'feedback-msg';
+            
+            answersGrid.innerHTML = '';
+            
+            q.answers.forEach((answer, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = answer;
+                btn.onclick = () => handleAnswer(index, btn);
+                answersGrid.appendChild(btn);
+            });
+        }
+
+        // === ОБРАБОТКА ОТВЕТА ===
+        function handleAnswer(selectedIndex, btnElement) {
+            if (isLocked) return; // Защита от двойных нажатий
+
+            const q = questions[currentQuestionIndex];
+            const isCorrect = selectedIndex === q.correctIndex;
+
+            isLocked = true; // Блокируем интерфейс
+
+            if (isCorrect) {
+                btnElement.classList.add('correct');
+                playReaction('success');
+            } else {
+                btnElement.classList.add('incorrect');
+                playReaction('oops');
+            }
+        }
+
+        // === УПРАВЛЕНИЕ ВИДЕО РЕАКЦИЯМИ ===
+        function playReaction(type) {
+            // Останавливаем фоновое видео на время реакции
+            videoWelcome.pause();
+
+            const reactionVideo = type === 'success' ? videoSuccess : videoOops;
+            
+            // Сброс и показ видео реакции
+            reactionVideo.currentTime = 0;
+            reactionVideo.classList.add('active');
+
+            // Функция очистки после реакции
+            const handleEnd = () => {
+                cleanupReaction(reactionVideo, type);
+            };
+
+            // Сохраняем ссылку на обработчик для возможности его удаления при рестарте
+            activeReactionHandler = handleEnd;
+            reactionVideo.addEventListener('ended', activeReactionHandler, { once: true });
+
+            // Резервный таймер на случай, если событие 'ended' не сработает (3.5 секунды)
+            fallbackTimer = setTimeout(() => {
+                if (activeReactionHandler) {
+                    reactionVideo.removeEventListener('ended', activeReactionHandler);
+                    activeReactionHandler = null;
+                }
+                cleanupReaction(reactionVideo, type);
+            }, 3500);
+
+            // Запуск видео с обработкой ошибок
+            reactionVideo.play().catch(e => {
+                console.error("Ошибка воспроизведения видео реакции:", e);
+                if (activeReactionHandler) {
+                    reactionVideo.removeEventListener('ended', activeReactionHandler);
+                    activeReactionHandler = null;
+                }
+                cleanupReaction(reactionVideo, type); // Продолжаем игру даже при ошибке видео
+            });
+        }
+
+        function cleanupReaction(reactionVideo, type) {
+            // Очистка таймеров и слушателей
+            if (fallbackTimer) {
+                clearTimeout(fallbackTimer);
+                fallbackTimer = null;
+            }
+            if (activeReactionHandler) {
+                reactionVideo.removeEventListener('ended', activeReactionHandler);
+                activeReactionHandler = null;
+            }
+
+            // Скрытие видео реакции
+            reactionVideo.classList.remove('active');
+            reactionVideo.pause();
+
+            // Возврат фонового видео
+            videoWelcome.play().catch(e => console.log("Autoplay prevented", e));
+
+            // Логика перехода
+            if (type === 'success') {
+                score++;
+                updateStars();
+                currentQuestionIndex++;
+                
+                if (score >= 3) {
+                    showVictory();
+                } else {
+                    renderQuestion();
+                }
+            } else {
+                // При неправильном ответе остаемся на том же вопросе
+                feedbackMsg.textContent = 'Упс! Попробуй еще раз!';
+                feedbackMsg.classList.add('visible', 'error');
+            }
+
+            // КРИТИЧЕСКИ ВАЖНО: Разблокировка интерфейса
+            unlockInterface();
+        }
+
+        // === РАЗБЛОКИРОВКА ИНТЕРФЕЙСА ===
+        function unlockInterface() {
+            isLocked = false;
+            const buttons = document.querySelectorAll('.answer-btn');
+            buttons.forEach(btn => {
+                // Удаляем классы подсветки, но НЕ пересоздаем кнопки, чтобы сохранить обработчики
+                btn.classList.remove('correct', 'incorrect');
+                btn.disabled = false;
+            });
+        }
+
+        // === ОБНОВЛЕНИЕ ЗВЕЗД ===
+        function updateStars() {
+            for (let i = 1; i <= 3; i++) {
+                const star = document.getElementById(`star${i}`);
+                if (i <= score) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            }
+        }
+
+        // === ПОБЕДА ===
+        function showVictory() {
+            victoryScreen.classList.add('visible');
+        }
+
+        // === ПЕРЕЗАПУСК ИГРЫ ===
+        function restartGame() {
+            // 1. Остановка всех таймеров
+            if (fallbackTimer) {
+                clearTimeout(fallbackTimer);
+                fallbackTimer = null;
+            }
+
+            // 2. Отмена активных слушателей событий видео (защита от устаревших событий)
+            if (activeReactionHandler) {
+                videoSuccess.removeEventListener('ended', activeReactionHandler);
+                videoOops.removeEventListener('ended', activeReactionHandler);
+                activeReactionHandler = null;
+            }
+
+            // 3. Остановка и сброс видео реакций
+            [videoSuccess, videoOops].forEach(v => {
+                v.pause();
+                v.currentTime = 0;
+                v.classList.remove('active');
+            });
+
+            // 4. Сброс состояния
+            currentQuestionIndex = 0;
+            score = 0;
+            isLocked = false;
+
+            // 5. Очистка UI
+            victoryScreen.classList.remove('visible');
+            feedbackMsg.textContent = '';
+            feedbackMsg.className = 'feedback-msg';
+            updateStars();
+
+            // 6. Отрисовка первого вопроса и разблокировка кнопок
+            renderQuestion();
+            unlockInterface();
+
+            // 7. Возврат фонового видео
+            videoWelcome.currentTime = 0;
+            videoWelcome.play().catch(e => console.log("Autoplay prevented", e));
+        }
+
+        // Запуск при загрузке страницы
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
