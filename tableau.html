@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивная Доска</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { overflow: hidden; background: #f0f0f0; }
+        
+        /* Auth Modal */
+        #auth-modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); z-index: 9999; display: flex;
+            align-items: center; justify-content: center;
+        }
+        .auth-box {
+            background: white; padding: 30px; border-radius: 12px; width: 350px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3); text-align: center;
+        }
+        .auth-box input {
+            width: 100%; padding: 10px; margin: 15px 0; border: 1px solid #ccc; border-radius: 6px;
+        }
+        .auth-box button {
+            width: 100%; padding: 10px; background: #4CAF50; color: white; border: none;
+            border-radius: 6px; cursor: pointer; font-size: 16px;
+        }
+        .auth-box button:hover { background: #45a049; }
+
+        /* Toolbar */
+        #toolbar {
+            position: fixed; top: 10px; left: 10px; z-index: 1000;
+            background: white; padding: 10px; border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: flex; flex-direction: column; gap: 8px;
+        }
+        .tool-btn {
+            padding: 8px 12px; border: 1px solid #ddd; background: #f9f9f9; border-radius: 6px;
+            cursor: pointer; text-align: left; transition: all 0.2s; font-size: 14px;
+        }
+        .tool-btn:hover { background: #e3f2fd; border-color: #2196F3; }
+        .tool-btn.active { background: #2196F3; color: white; border-color: #2196F3; }
+        
+        #top-bar {
+            position: fixed; top: 10px; right: 10px; z-index: 1000;
+            background: white; padding: 10px; border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: flex; gap: 10px; align-items: center;
+        }
+        .bg-btn {
+            padding: 6px 12px; border: 1px solid #ddd; background: white; border-radius: 4px; cursor: pointer;
+        }
+        .bg-btn.active { background: #2196F3; color: white; }
+
+        /* Canvas & Viewport */
+        #viewport {
+            width: 100vw; height: 100vh; overflow: hidden; cursor: grab;
+            position: relative;
+        }
+        #viewport.panning { cursor: grabbing; }
+        #canvas {
+            position: absolute; top: 0; left: 0; transform-origin: 0 0;
+            width: 10000px; height: 10000px; background: white;
+        }
+        #canvas.bg-grid {
+            background-image: linear-gradient(#e0e0e0 1px, transparent 1px), linear-gradient(90deg, #e0e0e0 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+        #canvas.bg-lines {
+            background-image: linear-gradient(#e0e0e0 1px, transparent 1px);
+            background-size: 100% 40px;
+        }
+
+        /* Board Elements */
+        .board-element {
+            position: absolute; border: 2px dashed transparent; background: white;
+            padding: 10px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            cursor: grab; min-width: 100px; min-height: 50px; transition: box-shadow 0.2s;
+        }
+        .board-element:hover { border-color: #2196F3; }
+        .board-element.dragging { cursor: grabbing; box-shadow: 0 8px 15px rgba(0,0,0,0.2); z-index: 100; }
+        .element-controls {
+            position: absolute; top: -30px; right: 0; display: none; gap: 5px;
+        }
+        .board-element:hover .element-controls { display: flex; }
+        .ctrl-btn {
+            width: 24px; height: 24px; border-radius: 50%; border: none; background: #ff4444;
+            color: white; cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center;
+        }
+        .ctrl-btn.edit { background: #4CAF50; }
+
+        /* Text Element */
+        .text-element {
+            min-width: 150px; outline: none; font-size: 16px; line-height: 1.4;
+        }
+        .text-toolbar {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background: white; padding: 10px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            display: none; gap: 10px; z-index: 1001;
+        }
+        .text-toolbar select, .text-toolbar input { padding: 5px; border: 1px solid #ccc; border-radius: 4px; }
+
+        /* Media Elements */
+        .media-element img, .media-element video { max-width: 300px; border-radius: 4px; display: block; }
+        .media-element audio { width: 250px; }
+
+        /* Wheel of Fortune */
+        .wheel-container { text-align: center; position: relative; width: 250px; height: 250px; }
+        .wheel-canvas { border-radius: 50%; box-shadow: 0 4px 10px rgba(0,0,0,0.2); transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99); }
+        .wheel-pointer {
+            position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+            width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent;
+            border-top: 25px solid #ff4444; z-index: 10;
+        }
+        .spin-btn {
+            margin-top: 10px; padding: 8px 20px; background: #FF9800; color: white; border: none;
+            border-radius: 20px; cursor: pointer; font-weight: bold;
+        }
+
+        /* 3D Dice */
+        .dice-scene { width: 100px; height: 100px; perspective: 400px; margin: 20px auto; }
+        .dice {
+            width: 100px; height: 100px; position: relative; transform-style: preserve-3d;
+            transition: transform 1s ease-out;
+        }
+        .face {
+            position: absolute; width: 100px; height: 100px; border: 2px solid #333;
+            background: rgba(255,255,255,0.95); border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; font-weight: bold; text-align: center; padding: 5px;
+            cursor: text; user-select: none;
+        }
+        .face:focus { outline: 2px solid #2196F3; background: white; }
+        .face:nth-child(1) { transform: rotateY(0deg) translateZ(50px); }
+        .face:nth-child(2) { transform: rotateY(90deg) translateZ(50px); }
+        .face:nth-child(3) { transform: rotateY(180deg) translateZ(50px); }
+        .face:nth-child(4) { transform: rotateY(-90deg) translateZ(50px); }
+        .face:nth-child(5) { transform: rotateX(90deg) translateZ(50px); }
+        .face:nth-child(6) { transform: rotateX(-90deg) translateZ(50px); }
+        .roll-btn { margin-top: 30px; padding: 8px 20px; background: #9C27B0; color: white; border: none; border-radius: 20px; cursor: pointer; }
+
+        /* Mind Map */
+        .mind-node {
+            background: #E3F2FD; border: 2px solid #2196F3; border-radius: 20px;
+            padding: 10px 20px; min-width: 120px; text-align: center; cursor: grab;
+        }
+        .mind-node:focus { outline: none; background: #BBDEFB; }
+        #svg-lines { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        .board-element { z-index: 1; }
+
+        /* Poll */
+        .poll-container { min-width: 250px; }
+        .poll-question { font-weight: bold; margin-bottom: 10px; font-size: 16px; outline: none; }
+        .poll-option {
+            padding: 8px; margin: 5px 0; background: #f5f5f5; border-radius: 6px;
+            display: flex; align-items: center; gap: 8px; cursor: pointer;
+        }
+        .poll-option:hover { background: #e0e0e0; }
+        .poll-option.correct { background: #C8E6C9; border: 1px solid #4CAF50; }
+        .poll-option.wrong { background: #FFCDD2; border: 1px solid #f44336; }
+        .poll-edit-controls { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #ccc; }
+        .poll-play-btn { width: 100%; padding: 8px; background: #2196F3; color: white; border: none; border-radius: 6px; cursor: pointer; margin-top: 10px; }
+
+        /* Mascot */
+        #mascot {
+            position: fixed; bottom: 30px; right: 30px; width: 120px; z-index: 2000;
+            animation: float 3s ease-in-out infinite; cursor: pointer; filter: drop-shadow(0 5px 15px rgba(0,0,0,0.2));
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(2deg); }
+        }
+        #mascot:hover { animation-play-state: paused; transform: scale(1.1); }
+        .mascot-bubble {
+            position: fixed; bottom: 160px; right: 40px; background: white; padding: 10px 15px;
+            border-radius: 15px; border-bottom-right-radius: 2px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            display: none; font-size: 14px; max-width: 200px; z-index: 2000;
+        }
+
+        /* Hidden file inputs */
+        .hidden-input { display: none; }
+    </style>
+</head>
+<body>
+
+    <!-- Auth Modal -->
+    <div id="auth-modal">
+        <div class="auth-box">
+            <h2>🎨 Добро пожаловать!</h2>
+            <p style="margin-top: 10px; color: #666;">Введите email для регистрации или входа</p>
+            <input type="email" id="email-input" placeholder="your@email.com" required>
+            <button onclick="register()">Войти / Зарегистрироваться</button>
+        </div>
+    </div>
+
+    <!-- Top Bar -->
+    <div id="top-bar">
+        <span id="user-display" style="font-weight: bold; color: #2196F3;"></span>
+        <div style="width: 1px; height: 20px; background: #ddd;"></div>
+        <button class="bg-btn active" onclick="setBg('')">Пусто</button>
+        <button class="bg-btn" onclick="setBg('bg-grid')">Клетка</button>
+        <button class="bg-btn" onclick="setBg('bg-lines')">Линейка</button>
+        <div style="width: 1px; height: 20px; background: #ddd;"></div>
+        <button class="bg-btn" onclick="zoom(0.1)">🔍+</button>
+        <button class="bg-btn" onclick="zoom(-0.1)">🔍-</button>
+        <button class="bg-btn" onclick="resetView()">Сброс вида</button>
+    </div>
+
+    <!-- Toolbar -->
+    <div id="toolbar">
+        <button class="tool-btn" onclick="addText()">📝 Текст</button>
+        <button class="tool-btn" onclick="document.getElementById('img-input').click()">🖼️ Изображение</button>
+        <button class="tool-btn" onclick="document.getElementById('vid-input').click()">🎥 Видео</button>
+        <button class="tool-btn" onclick="document.getElementById('aud-input').click()">🎵 Аудио</button>
+        <button class="tool-btn" onclick="addWheel()">🎡 Колесо фортуны</button>
+        <button class="tool-btn" onclick="addDice()">🎲 Кубик</button>
+        <button class="tool-btn" onclick="addMindNode()">🧠 Узел майнд-карты</button>
+        <button class="tool-btn" onclick="addPoll()">📊 Опрос</button>
+    </div>
+
+    <!-- Hidden Inputs -->
+    <input type="file" id="img-input" class="hidden-input" accept="image/*" onchange="addMedia(this, 'image')">
+    <input type="file" id="vid-input" class="hidden-input" accept="video/*" onchange="addMedia(this, 'video')">
+    <input type="file" id="aud-input" class="hidden-input" accept="audio/*" onchange="addMedia(this, 'audio')">
+
+    <!-- Text Toolbar -->
+    <div class="text-toolbar" id="text-toolbar">
+        <select onchange="formatText('fontName', this.value)">
+            <option value="Arial">Arial</option>
+            <option value="Times New Roman">Times New Roman</option>
+            <option value="Courier New">Courier New</option>
+            <option value="Georgia">Georgia</option>
+            <option value="Verdana">Verdana</option>
+        </select>
+        <input type="number" value="16" min="8" max="72" style="width: 60px;" onchange="formatText('fontSize', this.value + 'px')">
+        <button onclick="formatText('bold')"><b>B</b></button>
+        <button onclick="formatText('italic')"><i>I</i></button>
+    </div>
+
+    <!-- Viewport & Canvas -->
+    <div id="viewport">
+        <div id="canvas">
+            <svg id="svg-lines"></svg>
+        </div>
+    </div>
+
+    <!-- Mascot -->
+    <div class="mascot-bubble" id="mascot-bubble">Привет! Я Багет! 🥖 Кликай на инструменты слева, чтобы творить!</div>
+    <img id="mascot" src="https://raw.githubusercontent.com/eeniaaaa/eeniaaaa/3756f4ea4ee06736ac65ed4312d3f9d0dbd55f5a/baguette.webp" alt="Mascot" onclick="mascotSpeak()">
+
+    <script>
+        // --- Auth & Init ---
+        function register() {
+            const email = document.getElementById('email-input').value;
+            if (email && email.includes('@')) {
+                localStorage.setItem('board_user', email);
+                document.getElementById('auth-modal').style.display = 'none';
+                document.getElementById('user-display').textContent = email;
+                setTimeout(() => mascotSpeak("Добро пожаловать, " + email.split('@')[0] + "! 🎉"), 500);
+            } else {
+                alert('Пожалуйста, введите корректный email');
+            }
+        }
+        if (localStorage.getItem('board_user')) {
+            document.getElementById('auth-modal').style.display = 'none';
+            document.getElementById('user-display').textContent = localStorage.getItem('board_user');
+        }
+
+        // --- Canvas Panning & Zooming ---
+        let scale = 1;
+        let panning = false;
+        let pointX = 0, pointY = 0;
+        let startX = 0, startY = 0;
+        const viewport = document.getElementById('viewport');
+        const canvas = document.getElementById('canvas');
+
+        function updateTransform() {
+            canvas.style.transform = `translate(${pointX}px, ${pointY}px) scale(${scale})`;
+        }
+
+        viewport.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const xs = (e.clientX - pointX) / scale;
+            const ys = (e.clientY - pointY) / scale;
+            const delta = -e.deltaY;
+            (delta > 0) ? (scale *= 1.1) : (scale /= 1.1);
+            scale = Math.min(Math.max(0.2, scale), 3);
+            pointX = e.clientX - xs * scale;
+            pointY = e.clientY - ys * scale;
+            updateTransform();
+        });
+
+        viewport.addEventListener('mousedown', (e) => {
+            if (e.target === viewport || e.target === canvas || e.target.id === 'svg-lines') {
+                panning = true;
+                startX = e.clientX - pointX;
+                startY = e.clientY - pointY;
+                viewport.classList.add('panning');
+            }
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!panning) return;
+            e.preventDefault();
+            pointX = e.clientX - startX;
+            pointY = e.clientY - startY;
+            updateTransform();
+        });
+
+        window.addEventListener('mouseup', () => {
+            panning = false;
+            viewport.classList.remove('panning');
+        });
+
+        function zoom(delta) {
+            scale = Math.min(Math.max(0.2, scale + delta), 3);
+            updateTransform();
+        }
+
+        function resetView() {
+            scale = 1; pointX = 0; pointY = 0;
+            updateTransform();
+        }
+
+        function setBg(cls) {
+            canvas.className = cls;
+            document.querySelectorAll('.bg-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // --- Element Creation & Dragging ---
+        function makeDraggable(el) {
+            let isDragging = false;
+            let startElX, startElY, startMouseX, startMouseY;
+
+            el.addEventListener('mousedown', (e) => {
+                if (e.target.isContentEditable || e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') return;
+                isDragging = true;
+                el.classList.add('dragging');
+                startMouseX = e.clientX;
+                startMouseY = e.clientY;
+                startElX = el.offsetLeft;
+                startElY = el.offsetTop;
+                e.stopPropagation();
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                const dx = (e.clientX - startMouseX) / scale;
+                const dy = (e.clientY - startMouseY) / scale;
+                el.style.left = `${startElX + dx}px`;
+                el.style.top = `${startElY + dy}px`;
+                if (el.classList.contains('mind-node')) updateMindLines();
+            });
+
+            window.addEventListener('mouseup', () => {
+                isDragging = false;
+                el.classList.remove('dragging');
+            });
+        }
+
+        function createElement(type, extraClass = '') {
+            const div = document.createElement('div');
+            div.className = `board-element ${extraClass}`;
+            div.style.left = `${(viewport.clientWidth / 2 - pointX) / scale}px`;
+            div.style.top = `${(viewport.clientHeight / 2 - pointY) / scale}px`;
+            
+            const controls = document.createElement('div');
+            controls.className = 'element-controls';
+            const delBtn = document.createElement('button');
+            delBtn.className = 'ctrl-btn';
+            delBtn.innerHTML = '×';
+            delBtn.onclick = () => { div.remove(); updateMindLines(); };
+            controls.appendChild(delBtn);
+            div.appendChild(controls);
+            
+            canvas.appendChild(div);
+            makeDraggable(div);
+            return div;
+        }
+
+        // --- Text ---
+        function addText() {
+            const el = createElement('text', 'text-element');
+            const content = document.createElement('div');
+            content.contentEditable = true;
+            content.className = 'text-element';
+            content.innerHTML = 'Введите текст...';
+            content.style.minWidth = '150px';
+            
+            content.addEventListener('focus', () => {
+                document.getElementById('text-toolbar').style.display = 'flex';
+            });
+            content.addEventListener('blur', () => {
+                setTimeout(() => {
+                    if (document.activeElement.closest('.text-toolbar') === null) {
+                        document.getElementById('text-toolbar').style.display = 'none';
+                    }
+                }, 200);
+            });
+            
+            el.insertBefore(content, el.firstChild);
+        }
+
+        function formatText(command, value = null) {
+            document.execCommand(command, false, value);
+        }
+
+        // --- Media ---
+        function addMedia(input, type) {
+            const file = input.files[0];
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            const el = createElement('media', 'media-element');
+            
+            if (type === 'image') {
+                const img = document.createElement('img');
+                img.src = url;
+                el.insertBefore(img, el.firstChild);
+            } else if (type === 'video') {
+                const vid = document.createElement('video');
+                vid.src = url;
+                vid.controls = true;
+                el.insertBefore(vid, el.firstChild);
+            } else if (type === 'audio') {
+                const aud = document.createElement('audio');
+                aud.src = url;
+                aud.controls = true;
+                el.insertBefore(aud, el.firstChild);
+            }
+            input.value = '';
+        }
+
+        // --- Wheel of Fortune ---
+        function addWheel() {
+            const el = createElement('wheel', 'wheel-container');
+            const pointer = document.createElement('div');
+            pointer.className = 'wheel-pointer';
+            
+            const canvasWheel = document.createElement('canvas');
+            canvasWheel.className = 'wheel-canvas';
+            canvasWheel.width = 250;
+            canvasWheel.height = 250;
+            
+            const spinBtn = document.createElement('button');
+            spinBtn.className = 'spin-btn';
+            spinBtn.textContent = 'Крутить!';
+            
+            const editBtn = document.createElement('button');
+            editBtn.className = 'ctrl-btn edit';
+            editBtn.innerHTML = '⚙️';
+            editBtn.style.position = 'absolute';
+            editBtn.style.top = '0';
+            editBtn.style.right = '0';
+            editBtn.onclick = () => {
+                const newSegments = prompt('Введите варианты через запятую:', segments.join(','));
+                if (newSegments) {
+                    segments = newSegments.split(',').map(s => s.trim()).filter(s => s);
+                    drawWheel();
+                }
+            };
+            
+            el.appendChild(editBtn);
+            el.appendChild(pointer);
+            el.appendChild(canvasWheel);
+            el.appendChild(spinBtn);
+            
+            let segments = ['Приз 1', 'Приз 2', 'Приз 3', 'Приз 4'];
+            let currentRotation = 0;
+            
+            function drawWheel() {
+                const ctx = canvasWheel.getContext('2d');
+                const centerX = 125, centerY = 125, radius = 120;
+                const step = (2 * Math.PI) / segments.length;
+                const colors = ['#FF9AA2', '#FFB7B2', '#FFDAC1', '#E2F0CB', '#B5EAD7', '#C7CEEA'];
+                
+                ctx.clearRect(0, 0, 250, 250);
+                segments.forEach((seg, i) => {
+                    ctx.beginPath();
+                    ctx.moveTo(centerX, centerY);
+                    ctx.arc(centerX, centerY, radius, i * step, (i + 1) * step);
+                    ctx.fillStyle = colors[i % colors.length];
+                    ctx.fill();
+                    ctx.stroke();
+                    
+                    ctx.save();
+                    ctx.translate(centerX, centerY);
+                    ctx.rotate(i * step + step / 2);
+                    ctx.textAlign = 'right';
+                    ctx.fillStyle = '#333';
+                    ctx.font = 'bold 14px Arial';
+                    ctx.fillText(seg, radius - 10, 5);
+                    ctx.restore();
+                });
+            }
+            
+            drawWheel();
+            
+            spinBtn.onclick = () => {
+                currentRotation += 1000 + Math.random() * 1000;
+                canvasWheel.style.transform = `rotate(${currentRotation}deg)`;
+            };
+        }
+
+        // --- 3D Dice ---
+        function addDice() {
+            const el = createElement('dice', 'dice-scene');
+            const scene = document.createElement('div');
+            scene.className = 'dice';
+            
+            const faces = ['1', '2', '3', '4', '5', '6'];
+            faces.forEach((val, i) => {
+                const face = document.createElement('div');
+                face.className = 'face';
+                face.contentEditable = true;
+                face.textContent = val;
+                scene.appendChild(face);
+            });
+            
+            const rollBtn = document.createElement('button');
+            rollBtn.className = 'roll-btn';
+            rollBtn.textContent = 'Бросить кубик';
+            
+            el.appendChild(scene);
+            el.appendChild(rollBtn);
+            
+            rollBtn.onclick = () => {
+                const x = Math.floor(Math.random() * 4) * 90;
+                const y = Math.floor(Math.random() * 4) * 90;
+                scene.style.transform = `rotateX(${x + 720}deg) rotateY(${y + 720}deg)`;
+            };
+        }
+
+        // --- Mind Map ---
+        const mindNodes = [];
+        function addMindNode() {
+            const el = createElement('mind', 'mind-node');
+            const content = document.createElement('div');
+            content.contentEditable = true;
+            content.textContent = 'Новый узел';
+            content.style.outline = 'none';
+            el.insertBefore(content, el.firstChild);
+            
+            mindNodes.push(el);
+            
+            // Auto-link to previous node if exists
+            if (mindNodes.length > 1) {
+                const prev = mindNodes[mindNodes.length - 2];
+                setTimeout(() => drawLine(prev, el), 100);
+            }
+        }
+
+        function updateMindLines() {
+            document.getElementById('svg-lines').innerHTML = '';
+            for (let i = 0; i < mindNodes.length - 1; i++) {
+                drawLine(mindNodes[i], mindNodes[i + 1]);
+            }
+        }
+
+        function drawLine(el1, el2) {
+            const svg = document.getElementById('svg-lines');
+            const rect1 = el1.getBoundingClientRect();
+            const rect2 = el2.getBoundingClientRect();
+            const canvasRect = canvas.getBoundingClientRect();
+            
+            const x1 = (rect1.left + rect1.width / 2 - canvasRect.left) / scale;
+            const y1 = (rect1.top + rect1.height / 2 - canvasRect.top) / scale;
+            const x2 = (rect2.left + rect2.width / 2 - canvasRect.left) / scale;
+            const y2 = (rect2.top + rect2.height / 2 - canvasRect.top) / scale;
+            
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', x1);
+            line.setAttribute('y1', y1);
+            line.setAttribute('x2', x2);
+            line.setAttribute('y2', y2);
+            line.setAttribute('stroke', '#2196F3');
+            line.setAttribute('stroke-width', '2');
+            line.setAttribute('stroke-dasharray', '5,5');
+            svg.appendChild(line);
+        }
+
+        // --- Poll ---
+        function addPoll() {
+            const el = createElement('poll', 'poll-container');
+            const question = document.createElement('div');
+            question.className = 'poll-question';
+            question.contentEditable = true;
+            question.textContent = 'Вопрос опроса?';
+            
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'poll-options';
+            
+            const addOptBtn = document.createElement('button');
+            addOptBtn.textContent = '+ Добавить вариант';
+            addOptBtn.style.marginTop = '10px';
+            addOptBtn.style.background = '#eee';
+            addOptBtn.style.border = 'none';
+            addOptBtn.style.padding = '5px 10px';
+            addOptBtn.style.borderRadius = '4px';
+            addOptBtn.style.cursor = 'pointer';
+            
+            let correctIndex = 0;
+            let isPlayMode = false;
+            
+            function renderOptions() {
+                optionsDiv.innerHTML = '';
+                const opts = optionsDiv.querySelectorAll('.poll-option-text');
+                // This is a simplified render, in real app we'd store state
+            }
+            
+            // Initial options
+            for (let i = 0; i < 3; i++) {
+                const opt = document.createElement('div');
+                opt.className = 'poll-option';
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = 'poll-correct';
+                if (i === 0) radio.checked = true;
+                radio.onchange = () => correctIndex = i;
+                
+                const text = document.createElement('span');
+                text.contentEditable = true;
+                text.textContent = `Вариант ${i + 1}`;
+                text.style.flex = '1';
+                
+                opt.appendChild(radio);
+                opt.appendChild(text);
+                optionsDiv.appendChild(opt);
+            }
+            
+            const playBtn = document.createElement('button');
+            playBtn.className = 'poll-play-btn';
+            playBtn.textContent = 'Режим проверки';
+            
+            playBtn.onclick = () => {
+                isPlayMode = !isPlayMode;
+                const opts = optionsDiv.querySelectorAll('.poll-option');
+                opts.forEach((opt, idx) => {
+                    const radio = opt.querySelector('input');
+                    const text = opt.querySelector('span');
+                    if (isPlayMode) {
+                        radio.style.display = 'none';
+                        text.contentEditable = false;
+                        opt.onclick = () => {
+                            opts.forEach(o => o.classList.remove('correct', 'wrong'));
+                            if (idx === correctIndex) {
+                                opt.classList.add('correct');
+                                mascotSpeak("Правильно! Молодец! 🎉");
+                            } else {
+                                opt.classList.add('wrong');
+                                mascotSpeak("Попробуй еще раз! 🥖");
+                            }
+                        };
+                    } else {
+                        radio.style.display = 'inline';
+                        text.contentEditable = true;
+                        opt.onclick = null;
+                        opt.classList.remove('correct', 'wrong');
+                    }
+                });
+                playBtn.textContent = isPlayMode ? 'Режим редактирования' : 'Режим проверки';
+            };
+            
+            el.insertBefore(question, el.firstChild);
+            el.insertBefore(optionsDiv, el.firstChild);
+            el.insertBefore(playBtn, el.firstChild);
+            el.insertBefore(addOptBtn, el.firstChild);
+            
+            addOptBtn.onclick = () => {
+                const opt = document.createElement('div');
+                opt.className = 'poll-option';
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = 'poll-correct';
+                radio.onchange = () => {
+                    optionsDiv.querySelectorAll('input').forEach((r, i) => { if(r.checked) correctIndex = i; });
+                };
+                const text = document.createElement('span');
+                text.contentEditable = true;
+                text.textContent = 'Новый вариант';
+                opt.appendChild(radio);
+                opt.appendChild(text);
+                optionsDiv.appendChild(opt);
+            };
+        }
+
+        // --- Mascot ---
+        const phrases = [
+            "Не забудь сохранить прогресс! 💾",
+            "Ты создаешь что-то потрясающее! ✨",
+            "Попробуй добавить колесо фортуны! 🎡",
+            "Багет всегда с тобой! 🥖",
+            "Кликни на кубик, чтобы изменить его грани! 🎲"
+        ];
+        function mascotSpeak(customText) {
+            const bubble = document.getElementById('mascot-bubble');
+            bubble.textContent = customText || phrases[Math.floor(Math.random() * phrases.length)];
+            bubble.style.display = 'block';
+            setTimeout(() => { bubble.style.display = 'none'; }, 3000);
+        }
+        
+        // Initial mascot greeting
+        setTimeout(() => mascotSpeak(), 2000);
+
+        // Prevent drag on content editable from triggering element drag
+        document.addEventListener('selectionchange', () => {
+            const sel = window.getSelection();
+            if (sel.anchorNode && sel.anchorNode.parentElement) {
+                const el = sel.anchorNode.parentElement.closest('.board-element');
+                if (el) el.style.pointerEvents = 'auto';
+            }
+        });
+    </script>
+</body>
+</html>
