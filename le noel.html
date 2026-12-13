@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>🎄 Aventure de Noël — Jeu de Français 🎅</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Georgia', serif;
+    background: linear-gradient(180deg, #0b1d3a 0%, #1a3a6c 50%, #2d5a9e 100%);
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* === СНЕЖИНКИ === */
+  .snowflake {
+    position: fixed;
+    top: -10%;
+    color: #fff;
+    user-select: none;
+    pointer-events: none;
+    animation: fall linear infinite;
+    text-shadow: 0 0 5px rgba(255,255,255,0.8);
+    z-index: 1;
+  }
+  @keyframes fall {
+    0%   { transform: translateY(0) translateX(0) rotate(0deg); opacity: 1; }
+    50%  { transform: translateY(50vh) translateX(30px) rotate(180deg); }
+    100% { transform: translateY(110vh) translateX(-20px) rotate(360deg); opacity: 0.3; }
+  }
+
+  /* === КОНТЕЙНЕР === */
+  .game-container {
+    position: relative;
+    z-index: 10;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  .header {
+    text-align: center;
+    padding: 20px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 20px;
+    border: 2px solid #d4af37;
+    box-shadow: 0 0 30px rgba(212,175,55,0.4);
+    margin-bottom: 20px;
+    backdrop-filter: blur(5px);
+  }
+  .header h1 {
+    font-size: 2.2em;
+    color: #ffd700;
+    text-shadow: 2px 2px 4px #000, 0 0 15px #ff6b6b;
+    letter-spacing: 2px;
+  }
+  .header .subtitle {
+    color: #b8d4ff;
+    margin-top: 8px;
+    font-style: italic;
+  }
+
+  .progress-bar {
+    background: rgba(0,0,0,0.4);
+    border-radius: 20px;
+    height: 25px;
+    overflow: hidden;
+    border: 2px solid #d4af37;
+    margin-bottom: 20px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ff4444, #ffd700, #44ff44);
+    width: 0%;
+    transition: width 0.5s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: #000;
+    font-size: 0.9em;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 30px;
+    border: 2px solid #d4af37;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    backdrop-filter: blur(8px);
+    margin-bottom: 20px;
+  }
+
+  .level-title {
+    color: #ffd700;
+    font-size: 1.6em;
+    margin-bottom: 15px;
+    text-align: center;
+    text-shadow: 2px 2px 4px #000;
+  }
+  .level-desc {
+    text-align: center;
+    color: #e0e0ff;
+    margin-bottom: 20px;
+    font-style: italic;
+    line-height: 1.5;
+  }
+
+  /* === 3D КАРТОЧКИ === */
+  .cards-3d {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 15px;
+    margin: 20px 0;
+  }
+  .card-3d {
+    background: linear-gradient(145deg, #ffffff, #d0d0d0);
+    border-radius: 15px;
+    padding: 15px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    transform-style: preserve-3d;
+    box-shadow: 0 8px 15px rgba(0,0,0,0.4), inset 0 -3px 8px rgba(0,0,0,0.2);
+    color: #222;
+    font-weight: bold;
+    border: 3px solid #d4af37;
+  }
+  .card-3d:hover {
+    transform: translateY(-5px) rotateX(10deg) rotateY(-5deg) scale(1.05);
+    box-shadow: 0 15px 25px rgba(255,215,0,0.5);
+  }
+  .card-3d .emoji {
+    font-size: 3em;
+    display: block;
+    margin-bottom: 8px;
+    filter: drop-shadow(2px 2px 3px rgba(0,0,0,0.5));
+  }
+  .card-3d.selected {
+    background: linear-gradient(145deg, #ffd700, #ff6b35);
+    color: #fff;
+    border-color: #ff0;
+  }
+  .card-3d.correct {
+    background: linear-gradient(145deg, #44ff44, #00aa00);
+    color: #fff;
+    border-color: #0f0;
+  }
+  .card-3d.wrong {
+    background: linear-gradient(145deg, #ff4444, #aa0000);
+    color: #fff;
+    border-color: #f00;
+    animation: shake 0.4s;
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-10px); }
+    75% { transform: translateX(10px); }
+  }
+
+  /* === КНОПКИ === */
+  .btn {
+    background: linear-gradient(145deg, #ff4444, #cc0000);
+    color: #fff;
+    border: 2px solid #ffd700;
+    padding: 12px 30px;
+    font-size: 1.1em;
+    border-radius: 30px;
+    cursor: pointer;
+    font-weight: bold;
+    margin: 10px 5px;
+    transition: all 0.3s;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+    font-family: inherit;
+  }
+  .btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(255,215,0,0.6);
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn-center { text-align: center; }
+
+  /* === ОПЦИИ === */
+  .options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+    margin: 20px 0;
+  }
+  .option {
+    background: rgba(255,255,255,0.15);
+    border: 2px solid #d4af37;
+    padding: 12px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s;
+    color: #fff;
+    text-align: center;
+    font-size: 1.05em;
+  }
+  .option:hover {
+    background: rgba(255,215,0,0.3);
+    transform: scale(1.03);
+  }
+  .option.selected {
+    background: linear-gradient(145deg, #4488ff, #2244aa);
+    border-color: #fff;
+  }
+  .option.correct { background: #22aa22; border-color: #0f0; }
+  .option.wrong { background: #aa2222; border-color: #f00; }
+
+  /* === INPUT === */
+  input[type="text"] {
+    background: rgba(255,255,255,0.2);
+    border: 2px solid #d4af37;
+    color: #fff;
+    padding: 10px 15px;
+    border-radius: 10px;
+    font-size: 1.1em;
+    width: 100%;
+    margin: 5px 0;
+    font-family: inherit;
+  }
+  input[type="text"]::placeholder { color: #aaa; }
+
+  /* === ТЕКСТ С ПРОПУСКАМИ === */
+  .story-text {
+    background: rgba(0,0,0,0.3);
+    padding: 20px;
+    border-radius: 15px;
+    line-height: 2;
+    font-size: 1.1em;
+    border-left: 4px solid #ffd700;
+  }
+  .blank {
+    display: inline-block;
+    min-width: 100px;
+    border-bottom: 2px dashed #ffd700;
+    padding: 2px 8px;
+    margin: 0 3px;
+    color: #ffd700;
+    font-weight: bold;
+  }
+
+  /* === СЛОВА-ПОДСКАЗКИ === */
+  .word-bank {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 15px 0;
+    justify-content: center;
+  }
+  .word-chip {
+    background: linear-gradient(145deg, #ffd700, #ff8800);
+    color: #000;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 2px solid #fff;
+  }
+  .word-chip:hover { transform: scale(1.1); }
+  .word-chip.used { opacity: 0.3; cursor: not-allowed; }
+
+  /* === FEEDBACK === */
+  .feedback {
+    text-align: center;
+    padding: 15px;
+    border-radius: 10px;
+    margin: 15px 0;
+    font-size: 1.1em;
+    font-weight: bold;
+    display: none;
+  }
+  .feedback.success {
+    background: rgba(34,170,34,0.3);
+    border: 2px solid #44ff44;
+    color: #aaffaa;
+    display: block;
+  }
+  .feedback.error {
+    background: rgba(170,34,34,0.3);
+    border: 2px solid #ff4444;
+    color: #ffaaaa;
+    display: block;
+  }
+
+  /* === СОРТИРОВКА === */
+  .sort-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 15px;
+    margin: 20px 0;
+  }
+  .sort-zone {
+    background: rgba(0,0,0,0.3);
+    border: 2px dashed #d4af37;
+    border-radius: 15px;
+    padding: 15px;
+    min-height: 200px;
+  }
+  .sort-zone h3 {
+    text-align: center;
+    color: #ffd700;
+    margin-bottom: 10px;
+  }
+  .sort-zone .item {
+    background: rgba(255,255,255,0.2);
+    padding: 8px;
+    margin: 5px 0;
+    border-radius: 8px;
+    text-align: center;
+    border: 1px solid #fff;
+  }
+
+  /* === ФИНАЛ === */
+  .final-screen {
+    text-align: center;
+    padding: 40px;
+  }
+  .final-screen h2 {
+    font-size: 2.5em;
+    color: #ffd700;
+    text-shadow: 3px 3px 6px #000;
+    margin-bottom: 20px;
+  }
+  .stars {
+    font-size: 3em;
+    margin: 20px 0;
+  }
+
+  @media (max-width: 600px) {
+    .sort-container { grid-template-columns: 1fr; }
+    .header h1 { font-size: 1.5em; }
+  }
+</style>
+</head>
+<body>
+
+<!-- СНЕЖИНКИ -->
+<div id="snow-container"></div>
+
+<div class="game-container">
+  <div class="header">
+    <h1>🎄 L'Aventure de Noël 🎅</h1>
+    <div class="subtitle">Jeu de vocabulaire français — Joyeuses Fêtes!</div>
+  </div>
+
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress">Niveau 1 / 10</div>
+  </div>
+
+  <div id="game-area"></div>
+</div>
+
+<script>
+/* === СНЕЖИНКИ === */
+const snowContainer = document.getElementById('snow-container');
+const flakes = ['❄','❅','❆','✻','✼','*'];
+for (let i = 0; i < 60; i++) {
+  const s = document.createElement('div');
+  s.className = 'snowflake';
+  s.textContent = flakes[Math.floor(Math.random()*flakes.length)];
+  s.style.left = Math.random()*100 + '%';
+  s.style.fontSize = (Math.random()*20 + 10) + 'px';
+  s.style.animationDuration = (Math.random()*10 + 8) + 's';
+  s.style.animationDelay = Math.random()*10 + 's';
+  s.style.opacity = Math.random()*0.7 + 0.3;
+  snowContainer.appendChild(s);
+}
+
+/* === ДАННЫЕ === */
+const vocabulary = [
+  {fr:"le sapin de Noël", emoji:"🎄", ru:"ёлка"},
+  {fr:"le père Noël", emoji:"🎅", ru:"Санта-Клаус"},
+  {fr:"le cadeau", emoji:"🎁", ru:"подарок"},
+  {fr:"les boules de Noël", emoji:"🔴", ru:"ёлочные шары"},
+  {fr:"le bonhomme de neige", emoji:"⛄", ru:"снеговик"},
+  {fr:"le renne", emoji:"🦌", ru:"олень"},
+  {fr:"la bougie", emoji:"🕯️", ru:"свеча"},
+  {fr:"le champagne", emoji:"🍾", ru:"шампанское"},
+  {fr:"le bonhomme en pain d'épices", emoji:"🍪", ru:"пряничный человечек"},
+  {fr:"le traîneau", emoji:"🛷", ru:"сани"},
+  {fr:"la guirlande", emoji:"✨", ru:"гирлянда"},
+  {fr:"l'étoile", emoji:"⭐", ru:"звезда"},
+  {fr:"décorer", emoji:"🎨", ru:"украшать"},
+  {fr:"célébrer / fêter", emoji:"🎉", ru:"праздновать"},
+  {fr:"offrir des cadeaux", emoji:"🎁", ru:"дарить подарки"}
+];
+
+const greetings = [
+  {fr:"Joyeux Noël!", ru:"Счастливого Рождества!"},
+  {fr:"Bonne Année!", ru:"С Новым Годом!"},
+  {fr:"Meilleurs vœux!", ru:"Лучшие пожелания!"},
+  {fr:"Joyeuses Fêtes!", ru:"С праздниками!"},
+  {fr:"Santé, bonheur et prospérité!", ru:"Здоровья, счастья и процветания!"}
+];
+
+let currentLevel = 0;
+let score = 0;
+const gameArea = document.getElementById('game-area');
+
+function updateProgress() {
+  const p = document.getElementById('progress');
+  p.style.width = ((currentLevel)/10*100) + '%';
+  p.textContent = `Niveau ${currentLevel+1} / 10 — Score: ${score}`;
+}
+
+function nextLevel() {
+  currentLevel++;
+  updateProgress();
+  if (currentLevel >= 10) showFinal();
+  else levels[currentLevel]();
+}
+
+function showFeedback(msg, ok) {
+  const f = document.createElement('div');
+  f.className = 'feedback ' + (ok ? 'success' : 'error');
+  f.textContent = msg;
+  gameArea.appendChild(f);
+  setTimeout(() => f.remove(), 2500);
+}
+
+/* === УРОВНИ === */
+const levels = [];
+
+/* --- УРОВЕНЬ 0: ВСТУПЛЕНИЕ --- */
+levels[0] = function() {
+  gameArea.innerHTML = `
+    <div class="card">
+      <div class="level-title">📖 Histoire: La Famille Dubois prépare Noël</div>
+      <div class="level-desc">
+        C'est le 23 décembre. La famille Dubois habite dans un petit village en France.
+        Ce soir, toute la famille est réunie. Papa, Maman, Léa (8 ans) et Thomas (12 ans)
+        préparent le sapin de Noël. Ils achètent un beau sapin, des boules colorées,
+        une guirlande lumineuse et une grande étoile dorée pour le sommet.
+        <br><br>
+        « Cette année, » dit Léa, « j'espère que le père Noël m'apportera un cadeau spécial! »
+        <br><br>
+        🎯 <b>Votre mission:</b> Apprendre le vocabulaire de Noël à travers 10 exercices amusants.
+        Bonne chance!
+      </div>
+      <div class="btn-center">
+        <button class="btn" onclick="nextLevel()">Commencer l'aventure 🎄</button>
+      </div>
+    </div>
+  `;
+  updateProgress();
+};
+
+/* --- УРОВЕНЬ 1: СОПОСТАВЛЕНИЕ СЛОВА С КАРТИНКОЙ --- */
+levels[1] = function() {
+  const subset = vocabulary.slice(0, 6);
+  const shuffledWords = [...subset].sort(() => Math.random()-0.5);
+  const shuffledEmojis = [...subset].sort(() => Math.random()-0.5);
+
+  let selectedWord = null;
+  let matched = 0;
+
+  gameArea.innerHTML = `
+    <div class="card">
+      <div class="level-title">Niveau 1 — Associer le mot à l'image 🎄</div>
+      <div class="level-desc">Cliquez sur un mot, puis sur l'image correspondante.</div>
+      <div class="cards-3d" id="words"></div>
+      <div class="cards-3d" id="emojis"></div>
+    </div>
+  `;
+  const wordsDiv = document.getElementById('words');
+  const emojisDiv = document.getElementById('emojis');
+
+  shuffledWords.forEach((w,i) => {
+    const d = document.createElement('div');
+    d.className = 'card-3d';
+    d.textContent = w.fr;
+    d.dataset.id = w.fr;
+    d.onclick = () => {
+      wordsDiv.querySelectorAll('.card-3d').forEach(c => c.classList.remove('selected'));
+      d.classList.add('selected');
+      selectedWord = w.fr;
+    };
+    wordsDiv.appendChild(d);
+  });
+
+  shuffledEmojis.forEach((w,i) => {
+    const d = document.createElement('div');
+    d.className = 'card-3d';
+    d.innerHTML = `<span class="emoji">${w.emoji}</span>${w.ru}`;
+    d.dataset.id = w.fr;
+    d.onclick = () => {
+      if (!selectedWord) return;
+      const wordCard = wordsDiv.querySelector(`[data-id="${selectedWord}"]`);
+      if (selectedWord === w.fr) {
+        wordCard.classList.remove('selected');
+        wordCard.classList.add('correct');
+        d.classList.add('correct');
+        wordCard.onclick = null;
+        d.onclick = null;
+        matched++;
+        score += 5;
+        updateProgress();
+        if (matched === subset.length) {
+          showFeedback("🎉 Parfait! Vous connaissez déjà beaucoup de mots!", true);
+          setTimeout(nextLevel, 1800);
+        }
+      } else {
+        wordCard.classList.add('wrong');
+        d.classList.add('wrong');
+        setTimeout(() => {
+          wordCard.classList.remove('wrong','selected');
+          d.classList.remove('wrong');
+        }, 600);
+      }
+      selectedWord = null;
+    };
+    emojisDiv.appendChild(d);
+  });
+};
+
+/* --- УРОВЕНЬ 2: РАСПОЗНАВАНИЕ (ВЫБОР ПЕРЕВОДА) --- */
+levels[2] = function() {
+  const q = vocabulary.slice(6, 12);
+  let current = 0;
+  let correct = 0;
+
+  function render() {
+    if (current >= q.length) {
+      showFeedback(`✅ Terminé! ${correct}/${q.length} correct!`, true);
+      setTimeout(nextLevel, 1800);
+      return;
+    }
+    const item = q[current];
+    const options = [item.ru];
+    while (options.length < 4) {
+      const r = vocabulary[Math.floor(Math.random()*vocabulary.length)].ru;
+      if (!options.includes(r)) options.push(r);
+    }
+    options.sort(() => Math.random()-0.5);
+
+    gameArea.innerHTML = `
+      <div class="card">
+        <div class="level-title">Niveau 2 — Choisir la traduction 🎁</div>
+        <div class="level-desc">Question ${current+1}/${q.length}</div>
+        <div style="text-align:center; font-size:4em; margin:10px;">${item.emoji}</div>
+        <div style="text-align:center; font-size:1.8em; color:#ffd700; margin:15px;">${item.fr}</div>
+        <div class="options" id="opts"></div>
+      </div>
+    `;
+    const opts = document.getElementById('opts');
+    options.forEach(o => {
+      const d = document.createElement('div');
+      d.className = 'option';
+      d.textContent = o;
+      d.onclick = () => {
+        if (o === item.ru) {
+          d.classList.add('correct');
+          correct++; score += 5;
+          setTimeout(() => { current++; render(); }, 900);
+        } else {
+          d.classList.add('wrong');
+          opts.querySelectorAll('.option').forEach(el => {
+            if (el.textContent === item.ru) el.classList.add('correct');
+          });
+          setTimeout(() => { current++; render(); }, 1400);
+        }
+        updateProgress();
+      };
+      opts.appendChild(d);
+    });
+  }
+  render();
+};
+
+/* --- УРОВЕНЬ 3: ДИФФЕРЕНЦИАЦИЯ (ЛИШНЕЕ СЛОВО) --- */
+levels[3] = function() {
+  const sets = [
+    {group:["le sapin","la guirlande","l'étoile","le renne"], extra:"le renne", reason:"🦌 le renne — c'est un animal, pas une décoration"},
+    {group:["décorer","fêter","le cadeau","célébrer"], extra:"le cadeau", reason:"🎁 le cadeau — c'est un nom, les autres sont des verbes"},
+    {group:["le père Noël","le renne","le traîneau","la bougie"], extra:"la bougie", reason:"🕯️ la bougie — n'est pas lié au père Noël directement"},
+    {group:["le champagne","la bougie","le sapin","le bonhomme de neige"], extra:"le sapin", reason:"🎄 le sapin — c'est un objet de décoration, les autres sont pour la fête/la cuisine"}
+  ];
+  let current = 0;
+  let correct = 0;
+
+  function render() {
+    if (current >= sets.length) {
+      showFeedback(`✅ Bravo! ${correct}/${sets.length}!`, true);
+      setTimeout(nextLevel, 1500);
+      return;
+    }
+    const s = sets[current];
+    const shuffled = [...s.group].sort(() => Math.random()-0.5);
+    gameArea.innerHTML = `
+      <div class="card">
+        <div class="level-title">Niveau 3 — Trouver l'intrus 🔍</div>
+        <div class="level-desc">Question ${current+1}/${sets.length} — Quel mot ne va pas avec les autres?</div>
+        <div class="options" id="opts"></div>
+        <div id="reason" style="text-align:center; margin-top:15px; color:#ffd700;"></div>
+      </div>
+    `;
+    const opts = document.getElementById('opts');
+    shuffled.forEach(w => {
+      const d = document.createElement('div');
+      d.className = 'option';
+      d.textContent = w;
+      d.onclick = () => {
+        if (w === s.extra) {
+          d.classList.add('correct');
+          document.getElementById('reason').textContent = s.reason;
+          correct++; score += 7;
+        } else {
+          d.classList.add('wrong');
+          opts.querySelectorAll('.option').forEach(el => {
+            if (el.textContent === s.extra) el.classList.add('correct');
+          });
+          document.getElementById('reason').textContent = "❌ Non. " + s.reason;
+        }
+        opts.querySelectorAll('.option').forEach(el => el.onclick = null);
+        updateProgress();
+        setTimeout(() => { current++; render(); }, 2200);
+      };
+      opts.appendChild(d);
+    });
+  }
+  render();
+};
+
+/* --- УРОВЕНЬ 4: ВОССТАНОВЛЕНИЕ (БУКВЫ ВПОРЯДКЕ) --- */
+levels[4] = function() {
+  const words = [
+    {word:"sapin", hint:"🎄 Arbre de Noël"},
+    {word:"cadeau", hint:"🎁 Pour offrir"},
+    {word:"renne", hint:"🦌 Animal du père Noël"},
+    {word:"bougie", hint:"🕯️ Avec une flamme"},
+    {word:"etoile", hint:"⭐ Au sommet du sapin"},
+    {word:"traîneau", hint:"🛷 Véhicule du père Noël"}
+  ];
+  let current = 0;
+  let correct = 0;
+
+  function render() {
+    if (current >= words.length) {
+      showFeedback(`✅ Magnifique! ${correct}/${words.length} mots retrouvés!`, true);
+      setTimeout(nextLevel, 1500);
+      return;
+    }
+    const w = words[current];
+    const letters = w.word.split('').sort(() => Math.random()-0.5);
+    gameArea.innerHTML = `
+      <div class="card">
+        <div class="level-title">Niveau 4 — Remettre les lettres dans l'ordre 🔤</div>
+        <div class="level-desc">Question ${current+1}/${words.length} — ${w.hint}</div>
+        <div style="text-align:center; margin:20px;">
+          <input type="text" id="answer" placeholder="Tapez le mot..." autocomplete="off">
+        </div>
+        <div class="word-bank" id="bank"></div>
+        <div class="btn-center">
+          <button class="btn" onclick="checkWord()">Vérifier ✓</button>
+        </div>
+      </div>
+    `;
+    const bank = document.getElementById('bank');
+    letters.forEach(l => {
+      const c = document.createElement('span');
+      c.className = 'word-chip';
+      c.textContent = l;
+      c.onclick = () => {
+        document.getElementById('answer').value += l;
+      };
+      bank.appendChild(c);
+    });
+    window.checkWord = () => {
+      const ans = document.getElementById('answer').value.toLowerCase().trim();
+      if (ans === w.word.toLowerCase()) {
+        showFeedback("🎉 Correct!", true);
+        correct++; score += 8;
+        setTimeout(() => { current++; render(); }, 1200);
+      } else {
+        showFeedback(`❌ Non, la réponse était: ${w.word}`, false);
+        setTimeout(() => { current++; render(); }, 2000);
+      }
+      updateProgress();
+    };
+  }
+  render();
+};
+
+/* --- УРОВЕНЬ 5: СОРТИРОВКА ПО КАТЕГОРИЯМ --- */
+levels[5] = function() {
+  const categories = {
+    "🎄 Décorations": ["le sapin","les boules","la guirlande","l'étoile","la bougie"],
+    "🎅 Personnages & Animaux": ["le père Noël","le renne","le bonhomme de neige","le bonhomme en pain d'épices"],
+    "🎁 Actions & Objets de fête": ["le cadeau","le champagne","décorer","fêter","offrir des cadeaux","le traîneau"]
+  };
+  const allItems = Object.values(categories).flat().sort(() => Math.random()-0.5);
+  const placed = {"🎄 Décorations":[], "🎅 Personnages & Animaux":[], "🎁 Actions & Objets de fête":[]};
+
+  gameArea.innerHTML = `
+    <div class="card">
+      <div class="level-title">Niveau 5 — Trier par catégorie 📦</div>
+      <div class="level-desc">Cliquez sur un mot, puis sur la bonne catégorie.</div>
+      <div class="word-bank" id="bank"></div>
+      <div class="sort-container" id="zones"></div>
+    </div>
+  `;
+  const bank = document.getElementById('bank');
+  let selectedItem = null;
+  allItems.forEach(w => {
+    const c = document.createElement('span');
+    c.className = 'word-chip';
+    c.textContent = w;
+    c.onclick = () => {
+      bank.querySelectorAll('.word-chip').forEach(x => x.style.background = '');
+      c.style.background = 'linear-gradient(145deg, #4488ff, #2244aa)';
+      c.style.color = '#fff';
+      selectedItem = w;
+    };
+    bank.appendChild(c);
+  });
+
+  const zones = document.getElementById('zones');
+  Object.keys(categories).forEach(cat => {
+    const z = document.createElement('div');
+    z.className = 'sort-zone';
+    z.innerHTML = `<h3>${cat}</h3>`;
+    z.onclick = () => {
+      if (!selectedItem) return;
+      if (categories[cat].includes(selectedItem)) {
+        placed[cat].push(selectedItem);
+        const chip = bank.querySelector(`[data-w="${selectedItem}"]`) ||
+                     [...bank.children].find(c => c.textContent === selectedItem);
+        if (chip) { chip.classList.add('used'); chip.onclick = null; }
+        const item = document.createElement('div');
+        item.className = 'item';
+        item.textContent = selectedItem;
+        z.appendChild(item);
+        score += 5;
+        updateProgress();
+        // проверка завершения
+        const total = Object.values(placed).flat().length;
+        if (total === allItems.length) {
+          showFeedback("🎊 Excellent tri!", true);
+          setTimeout(nextLevel, 1500);
+        }
+      } else {
+        showFeedback("❌ Ce mot n'est pas dans cette catégorie", false);
+      }
+      selectedItem = null;
+    };
+    zones.appendChild(z);
+  });
+  // помечаем чипы data-w
+  [...bank.children].forEach(c => c.setAttribute('data-w', c.textContent));
+};
+
+/* --- УРОВЕНЬ 6: ПОЗДРАВЛЕНИЯ --- */
+levels[6] = function() {
+  gameArea.innerHTML = `
+    <div class="card">
+      <div class="level-title">Niveau 6 — Les vœux de Noël 💌</div>
+      <div class="level-desc">
+        En France, on souhaite de joyeuses fêtes à la famille et aux amis.
+        Apprenez les formules traditionnelles!
+      </div>
+      <div style="background:rgba(0,0,0,0.3); padding:20px; border-radius:15px; margin:15px 0; border-left:4px solid #ff6b6b;">
+        <h3 style="color:#ffd700;">📜 Les formules magiques:</h3>
+        ${greetings.map(g => `<p style="margin:8px 0;"><b style="color:#ffd700;">${g.fr}</b> — ${g.ru}</p>`).join('')}
+      </div>
+      <div class="btn-center">
+        <button class="btn" onclick="startGreetingQuiz()">Continuer →</button>
+      </div>
+    </div>
+  `;
+  window.startGreetingQuiz = () => greetingQuiz();
+};
+
+function greetingQuiz() {
+  const scenarios = [
+    {situation:"C'est le 25 décembre. Vous voulez souhaiter une bonne fête à votre ami.", correct:"Joyeux Noël!"},
+    {situation:"Il est minuit, le 31 décembre. La nouvelle année commence!", correct:"Bonne Année!"},
+    {situation:"Vous écrivez une carte à toute la famille pour les fêtes.", correct:"Joyeuses Fêtes!"},
+    {situation:"Vous portez un toast avec du champagne. Que dites-vous?", correct:"Santé, bonheur et prospérité!"},
+    {situation:"Vous envoyez une carte officielle à un collègue.", correct:"Meilleurs vœux!"}
+  ];
+  let current = 0;
+  let correct = 0;
+
+  function render() {
+    if (current >= scenarios.length) {
+      showFeedback(`🎄 ${correct}/${scenarios.length} — Vous êtes un expert des vœux!`, true);
+      setTimeout(nextLevel, 1800);
+      return;
+    }
+    const s = scenarios[current];
+    const options = [s.correct];
+    while (options.length < 4) {
+      const r = greetings[Math.floor(Math.random()*greetings.length)].fr;
+      if (!options.includes(r)) options.push(r);
+    }
+    options.sort(() => Math.random()-0.5);
+
+    gameArea.innerHTML = `
+      <div class="card">
+        <div class="level-title">💌 Choisir la bonne formule</div>
+        <div class="level-desc">Situation ${current+1}/${scenarios.length}</div>
+        <div style="background:rgba(255,215,0,0.15); padding:20px; border-radius:15px; margin:15px 0; font-style:italic; text-align:center; font-size:1.1em;">
+          🎅 ${s.situation}
+        </div>
+        <div class="options" id="opts"></div>
+      </div>
+    `;
+    const opts = document.getElementById('opts');
+    options.forEach(o => {
+      const d = document.createElement('div');
+      d.className = 'option';
+      d.textContent = o;
+      d.onclick = () => {
+        if (o === s.correct) {
+          d.classList.add('correct');
+          correct++; score += 7;
+        } else {
+          d.classList.add('wrong');
+          opts.querySelectorAll('.option').forEach(el => {
+            if (el.textContent === s.correct) el.classList.add('correct');
+          });
+        }
+        opts.querySelectorAll('.option').forEach(el => el.onclick = null);
+        updateProgress();
+        setTimeout(() => { current++; render(); }, 1600);
+      };
+      opts.appendChild(d);
+    });
+  }
+  render();
+}
+
+/* --- УРОВЕНЬ 7: ОТКРЫТКА (СОСТАВИТЬ ПОЗДРАВЛЕНИЕ) --- */
+levels[7] = function() {
+  const phrases = [
+    "Chère Marie,",
+    "Je te souhaite",
+    "un Joyeux Noël",
+    "et une",
+    "Bonne Année!",
+    "Avec toute mon amitié,",
+    "Pierre"
+  ];
+  const shuffled = [...phrases].sort(() => Math.random()-0.5);
+  const ordered = [];
+
+  gameArea.innerHTML = `
+    <div class="card">
+      <div class="level-title">✉️ Niveau 7 — Composer une carte de vœux</div>
+      <div class="level-desc">Cliquez sur les phrases dans le bon ordre pour composer une carte.</div>
+      <div style="background:rgba(255,255,255,0.1); padding:20px; border-radius:15px; min-height:100px; margin:15px 0; border:2px dashed #ffd700;" id="result">
+        <i style="color:#aaa;">Votre carte apparaîtra ici...</i>
+      </div>
+      <div class="word-bank" id="bank"></div>
+    </div>
+  `;
+  const bank = document.getElementById('bank');
+  shuffled.forEach(p => {
+    const c = document.createElement('span');
+    c.className = 'word-chip';
+    c.textContent = p;
+    c.onclick = () => {
+      if (p === phrases[ordered.length]) {
+        ordered.push(p);
+        c.classList.add('used');
+        c.onclick = null;
+        const result = document.getElementById('result');
+        result.innerHTML = ordered.map(x => `<div style="margin:5px 0;">${x}</div>`).join('');
+        score += 5;
+        updateProgress();
+        if (ordered.length === phrases.length) {
+          showFeedback("🎄 Magnifique carte!", true);
+          setTimeout(nextLevel, 1800);
+        }
+      } else {
+        showFeedback(`❌ La phrase suivante doit être: "${phrases[ordered.length]}"`, false);
+      }
+    };
+    bank.appendChild(c);
+  });
+};
+
+/* --- УРОВЕНЬ 8: ВСТАВИТЬ В ТЕКСТ (ИСТОРИЯ) --- */
+levels[8] = function() {
+  const story = `
+    C'est le 24 décembre. La famille Dubois {1} son appartement.
+    Léa met {2} au sommet du sapin. Thomas accroche {3} lumineuses.
+    Papa place {4} sur la table pour une ambiance chaleureuse.
+    Maman prépare le {5} pour le réveillon.
+    Le soir, les enfants déposent leurs chaussures près de {6} —
+    ils espèrent que {7} passera avec son {8} pour {9}.
+  `;
+  const blanks = {
+    "1":"décore",
+    "2":"l'étoile",
+    "3":"les guirlandes",
+    "4":"les bougies",
+    "5":"champagne",
+    "6":"la cheminée",
+    "7":"le père Noël",
+    "8":"traîneau",
+    "9":"offrir des cadeaux"
+  };
+  const bank = Object.values(blanks).sort(() => Math.random()-0.5);
+  const answers = {};
+  let currentBlank = "1";
+
+  function render() {
+    let html = story;
+    for (let k in blanks) {
+      const val = answers[k] || "______";
+      html = html.replace(`{${k}}`, `<span class="blank" data-k="${k}">${val}</span>`);
+    }
+    gameArea.innerHTML = `
+      <div class="card">
+        <div class="level-title">📖 Niveau 8 — Compléter l'histoire</div>
+        <div class="level-desc">Cliquez sur un trou, puis sur le mot juste.</div>
+        <div class="story-text">${html}</div>
+        <div class="word-bank" id="bank"></div>
+      </div>
+    `;
+    document.querySelectorAll('.blank').forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll('.blank').forEach(x => x.style.background = '');
+        b.style.background = 'rgba(255,215,0,0.3)';
+        currentBlank = b.dataset.k;
+      };
+    });
+    const bankDiv = document.getElementById('bank');
+    bank.forEach(w => {
+      const c = document.createElement('span');
+      c.className = 'word-chip';
+      c.textContent = w;
+      if (Object.values(answers).includes(w)) c.classList.add('used');
+      c.onclick = () => {
+        if (!currentBlank) return;
+        answers[currentBlank] = w;
+        score += 4;
+        updateProgress();
+        if (Object.keys(answers).length === Object.keys(blanks).length) {
+          let allCorrect = true;
+          for (let k in blanks) {
+            if (answers[k] !== blanks[k]) { allCorrect = false; break; }
+          }
+          if (allCorrect) {
+            showFeedback("🎄 Histoire parfaite!", true);
+            setTimeout(nextLevel, 1800);
+          } else {
+            // показать правильные
+            let html2 = story;
+            for (let k in blanks) {
+              const correct = blanks[k];
+              const given = answers[k];
+              const col = given === correct ? '#88ff88' : '#ff8888';
+              html2 = html2.replace(`{${k}}`, `<span class="blank" style="color:${col}">${given} (${correct})</span>`);
+            }
+            gameArea.innerHTML = `
+              <div class="card">
+                <div class="level-title">📖 Résultat</div>
+                <div class="story-text">${html2}</div>
+                <div class="btn-center"><button class="btn" onclick="nextLevel()">Continuer →</button></div>
+              </div>
+            `;
+          }
+        } else {
+          render();
+        }
+      };
+      bankDiv.appendChild(c);
+    });
+  }
+  render();
+};
+
+/* --- УРОВЕНЬ 9: ДИАЛОГ --- */
+levels[9] = function() {
+  const dialogue = [
+    {speaker:"Léa", text:"Papa, c'est quand _____?", options:["Noël","l'été","la rentrée"], correct:"Noël"},
+    {speaker:"Papa", text:"C'est le 25 décembre, ma chérie. Et cette nuit, _____ va passer!", options:["le père Noël","le facteur","le professeur"], correct:"le père Noël"},
+    {speaker:"Thomas", text:"Est-ce qu'il vient en _____?", options:["voiture","traîneau","avion"], correct:"traîneau"},
+    {speaker:"Maman", text:"Oui, avec ses _____! Allez, au lit les enfants!", options:["rennes","chats","amis"], correct:"rennes"},
+    {speaker:"Léa", text:"Merci maman! _____!", options:["Bonne Année","Joyeux Noël","Bon appétit"], correct:"Joyeux Noël"}
+  ];
+  let current = 0;
+  let correct = 0;
+
+  function render() {
+    if (current >= dialogue.length) {
+      showFeedback(`🎭 Dialogue réussi! ${correct}/${dialogue.length}`, true);
+      setTimeout(nextLevel, 1500);
+      return;
+    }
+    const d = dialogue[current];
+    gameArea.innerHTML = `
+      <div class="card">
+        <div class="level-title">🎭 Niveau 9 — Compléter le dialogue</div>
+        <div class="level-desc">Réplique ${current+1}/${dialogue.length}</div>
+        <div style="background:rgba(0,0,0,0.3); padding:20px; border-radius:15px; margin:15px 0; font-size:1.2em;">
+          <b style="color:#ffd700;">${d.speaker}:</b> ${d.text}
+        </div>
+        <div class="options" id="opts"></div>
+      </div>
+    `;
+    const opts = document.getElementById('opts');
+    d.options.forEach(o => {
+      const el = document.createElement('div');
+      el.className = 'option';
+      el.textContent = o;
+      el.onclick = () => {
+        if (o === d.correct) {
+          el.classList.add('correct');
+          correct++; score += 7;
+        } else {
+          el.classList.add('wrong');
+          opts.querySelectorAll('.option').forEach(x => {
+            if (x.textContent === d.correct) x.classList.add('correct');
+          });
+        }
+        opts.querySelectorAll('.option').forEach(x => x.onclick = null);
+        updateProgress();
+        setTimeout(() => { current++; render(); }, 1400);
+      };
+      opts.appendChild(el);
+    });
+  }
+  render();
+};
+
+/* --- УРОВЕНЬ 10: ВОПРОСЫ ПО ТЕКСТУ --- */
+levels[10] = function() {
+  const questions = [
+    {q:"Qu'est-ce que la famille Dubois décore le 23 décembre?", options:["Le jardin","Le sapin de Noël","La voiture","La cuisine"], correct:"Le sapin de Noël"},
+    {q:"Que souhaite Léa au père Noël?", options:["Un vélo","Un cadeau spécial","Un chiot","Un livre"], correct:"Un cadeau spécial"},
+    {q:"Que met-on au sommet du sapin?", options:["Une bougie","Une boule","Une étoile","Un renne"], correct:"Une étoile"},
+    {q:"Qu'est-ce qu'on boit traditionnellement le réveillon en France?", options:["Du jus","Du champagne","Du lait","Du thé"], correct:"Du champagne"},
+    {q:"Que fait le père Noël pendant la nuit de Noël?", options:["Il dort","Il offre des cadeaux","Il regarde la télé","Il cuisine"], correct:"Il offre des cadeaux"},
+    {q:"Comment dit-on 'С Новым Годом' en français?", options:["Joyeux Noël","Bonne Année","Meilleurs vœux","Bon anniversaire"], correct:"Bonne Année"}
+  ];
+  let current = 0;
+  let correct = 0;
+
+  function render() {
+    if (current >= questions.length) {
+      showFeedback(`🏆 ${correct}/${questions.length} — Félicitations!`, true);
+      setTimeout(nextLevel, 1800);
+      return;
+    }
+    const q = questions[current];
+    gameArea.innerHTML = `
+      <div class="card">
+        <div class="level-title">🎓 Niveau 10 — Questions finales</div>
+        <div class="level-desc">Question ${current+1}/${questions.length}</div>
+        <div style="background:rgba(255,215,0,0.15); padding:20px; border-radius:15px; margin:15px 0; font-size:1.15em; text-align:center;">
+          ❓ ${q.q}
+        </div>
+        <div class="options" id="opts"></div>
+      </div>
+    `;
+    const opts = document.getElementById('opts');
+    q.options.forEach(o => {
+      const el = document.createElement('div');
+      el.className = 'option';
+      el.textContent = o;
+      el.onclick = () => {
+        if (o === q.correct) {
+          el.classList.add('correct');
+          correct++; score += 10;
+        } else {
+          el.classList.add('wrong');
+          opts.querySelectorAll('.option').forEach(x => {
+            if (x.textContent === q.correct) x.classList.add('correct');
+          });
+        }
+        opts.querySelectorAll('.option').forEach(x => x.onclick = null);
+        updateProgress();
+        setTimeout(() => { current++; render(); }, 1500);
+      };
+      opts.appendChild(el);
+    });
+  }
+  render();
+};
+
+/* === ФИНАЛ === */
+function showFinal() {
+  let stars = "⭐";
+  if (score > 200) stars = "⭐⭐⭐⭐⭐";
+  else if (score > 150) stars = "⭐⭐⭐⭐";
+  else if (score > 100) stars = "⭐⭐⭐";
+  else if (score > 50) stars = "⭐⭐";
+
+  gameArea.innerHTML = `
+    <div class="card final-screen">
+      <h2>🎄 Félicitations! 🎄</h2>
+      <div class="stars">${stars}</div>
+      <p style="font-size:1.3em; margin:20px 0;">
+        Vous avez terminé l'Aventure de Noël!<br>
+        Score final: <b style="color:#ffd700; font-size:1.5em;">${score}</b> points
+      </p>
+      <div style="background:rgba(0,0,0,0.3); padding:20px; border-radius:15px; margin:20px 0; text-align:left;">
+        <h3 style="color:#ffd700; text-align:center;">📜 Épilogue — Le matin de Noël</h3>
+        <p style="line-height:1.8; margin-top:10px;">
+          Le 25 décembre au matin, Léa et Thomas descendent en courant.
+          Sous le sapin brillant, il y a de magnifiques <b>cadeaux</b>!
+          La famille partage le <b>champagne</b> et les <b>bûches</b>.
+          « <b>Joyeux Noël</b>! » crient les enfants.
+          « <b>Bonne Année</b> à tous! » ajoute Papa en levant son verre.
+          Dehors, un <b>bonhomme de neige</b> sourit dans le jardin.
+          C'est une journée <b>magique</b>. ✨
+        </p>
+      </div>
+      <p style="font-style:italic; color:#b8d4ff; margin-top:20px;">
+        « Que cette nouvelle année vous apporte joie, santé et beaucoup de français! » 🎅🎄
+      </p>
+      <button class="btn" onclick="restart()">Rejouer 🔄</button>
+    </div>
+  `;
+  document.getElementById('progress').style.width = '100%';
+  document.getElementById('progress').textContent = `🏆 Terminé! Score: ${score}`;
+}
+
+window.restart = () => {
+  currentLevel = 0;
+  score = 0;
+  levels[0]();
+};
+
+// Запуск
+levels[0]();
+</script>
+
+</body>
+</html>
